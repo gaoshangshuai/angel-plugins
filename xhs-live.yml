@@ -1,0 +1,47 @@
+name: Refresh XHS Live Rooms
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Install puppeteer-core
+        run: npm install --no-save --no-audit --no-fund puppeteer-core@23
+
+      - name: Fetch current live rooms
+        env:
+          XHS_COOKIE: ${{ secrets.XHS_COOKIE }}
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node fetch-live.js
+
+      - name: Commit rooms-live.json
+        run: |
+          git config user.name "xhs-live-bot"
+          git config user.email "xhs-live-bot@users.noreply.github.com"
+          git add rooms-live.json
+          if git diff --cached --quiet; then
+            echo "no room change"
+          else
+            git commit -m "chore: refresh xhs live rooms"
+            git pull --rebase origin main || true
+            git push
+          fi
+
+      - name: Purge jsDelivr cache
+        run: curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/rooms-live.json" || true
