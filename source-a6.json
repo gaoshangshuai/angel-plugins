@@ -1,0 +1,106 @@
+{
+  "apiVersion": 1,
+  "sourceName": "My plugins",
+  "plugins": [
+    {
+      "pluginId": "youku",
+      "version": "1.1.1",
+      "platform": "youku",
+      "platformName": "优酷直播",
+      "platformDescription": "优酷直播 live.youku.com（支持账号登录与会员画质）",
+      "zipURL": "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/youku-1.1.1.zip",
+      "sha256": "880c638f31a202a91fb8cd7fe22ba34695e8a6f91301b9bdbb1866c317adbf24",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ],
+        "supportsStatusCheck": false,
+        "supportsValidation": false
+      },
+      "capabilities": {
+        "categories": {
+          "status": "available"
+        },
+        "rooms": {
+          "status": "available"
+        },
+        "playback": {
+          "status": "available",
+          "reason": "匿名走中转 720P；登录后额外提供 MTOP 会员画质线路，由服务端按会员态下发可用清晰度"
+        },
+        "search": {
+          "status": "available"
+        },
+        "roomDetail": {
+          "status": "available"
+        },
+        "liveState": {
+          "status": "available"
+        },
+        "shareResolve": {
+          "status": "available"
+        }
+      },
+      "icon": "assets/live_card_youku.png",
+      "iosIcon": "assets/live_card_youku.png",
+      "macosIcon": "assets/live_card_youku.png",
+      "tvosIcon": "assets/live_card_youku.png",
+      "tvosBigIcon": "assets/tv_youku_big.png",
+      "tvosSmallIcon": "assets/tv_youku_small.png",
+      "tvosBigIconDark": "assets/tv_youku_big_dark.png",
+      "tvosSmallIconDark": "assets/tv_youku_small_dark.png"
+    },
+    {
+      "pluginId": "xhs-news",
+      "version": "5.0.0",
+      "platform": "xhs-news",
+      "platformName": "小红书直播",
+      "platformDescription": "小红书直播（云端自动发现版，无需手动粘贴）。只有一个「小红书直播」分类，6 个官媒卡片常驻。每场开播换的房号由 GitHub Actions 里的真实 Chrome 每 10 分钟抓取一次：搜索 onebox 接口返回的 live_info 直接给出 room_id / status / xsec_token，按永久主播 user_id 核对后写入静态 rooms-live.json；插件读取该表自动点亮，并用直播间页 SSR 逐个探活、核对昵称。取证确认：主页 SSR 与直播广场都不下发这 6 个官媒的当前房号，onebox / squarefeed 又强制校验 x-s 浏览器签名（纯 HTTP 406），因此签名交给云端真实浏览器完成，插件本体零 Cookie、零签名、零凭证。粘贴直播链接仍保留为即时兜底。播放走 HTTPS 主线路，规避明文流在 iOS 上被拦成 0KB",
+      "zipURL": "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/xhs-news-5.0.0.zip",
+      "sha256": "35db85d1b8a2ff84ea6a46970135e608f3ee12b6e3aa4ee62b4252859b2902f6",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ],
+        "supportsStatusCheck": false,
+        "supportsValidation": false
+      },
+      "capabilities": {
+        "categories": {
+          "status": "available"
+        },
+        "rooms": {
+          "status": "available",
+          "reason": "先读云端 rooms-live.json（gcore.jsdelivr.net 主 + raw.githubusercontent 备，60 秒缓存），按永久 homeId 绑定本场房号；再逐个用直播间页 SSR 探活，失败自动清空并回退到主页发现链。云端表由 GitHub Actions + 真实 Chrome 每 10 分钟刷新，无需手动粘贴"
+        },
+        "playback": {
+          "status": "available",
+          "reason": "小红书直播间页 SSR：GET www.xiaohongshu.com/livestream/<roomId>?source=web_live_list（iPhone Safari UA + Referer app.xhs.cn）→ liveStream.roomData.roomInfo.pullConfig → h264[].master_url，原画 HLS 与 3 路 FLV 备线直连可播，零 Cookie 零 x-s 签名。房号由永久主页 ID / 分享短链在运行时发现，不写死、不依赖远程房号表"
+        },
+        "search": {
+          "status": "available",
+          "reason": "支持官媒名、直播间分享链接、主播主页分享链接、笔记分享短链（笔记页点头像进直播间）、xhslink 短链，以及「@快看 在小红书… https://xhslink.cn/o/…」这类整段分享口令。粘贴链接会立即按永久主页 ID 绑定并播放"
+        },
+        "roomDetail": {
+          "status": "available"
+        },
+        "liveState": {
+          "status": "available"
+        },
+        "shareResolve": {
+          "status": "available"
+        }
+      },
+      "icon": "assets/live_card_xhs_news.png",
+      "iosIcon": "assets/live_card_xhs_news.png",
+      "macosIcon": "assets/live_card_xhs_news.png",
+      "tvosIcon": "assets/live_card_xhs_news.png",
+      "tvosBigIcon": "assets/tv_xhs_news_big.png",
+      "tvosSmallIcon": "assets/tv_xhs_news_small.png",
+      "tvosBigIconDark": "assets/tv_xhs_news_big_dark.png",
+      "tvosSmallIconDark": "assets/tv_xhs_news_small_dark.png"
+    }
+  ]
+}

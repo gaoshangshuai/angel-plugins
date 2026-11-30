@@ -1,0 +1,43 @@
+{
+  "updated": "2026-11-30T06:00:46.511Z",
+  "source": "web_search_onebox",
+  "channels": {
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570563192879130016",
+      "status": 2,
+      "title": "央视网",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6899abd39ecf5f00013d0280.jpg",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABYnZdGoz9Bloz_6EcwywX9llmxKZCTZ1PqE00kQ854xs=",
+      "flvUrl": "http://live.xhscdn.com/live/570563192879130016.flv",
+      "startTime": 1795961932000
+    },
+    "kuaikan": {
+      "id": "kuaikan",
+      "roomId": "570560845831944583",
+      "status": 2,
+      "title": "快看",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/66cd3ad48d90870001615254.jpg",
+      "host": "快看",
+      "homeId": "6407d96c000000001f032ae5",
+      "xsecToken": "ABSClGkxZ27hhvFh8HvaBp1qFbHaA-RVAsPIZ3OG5DZwI=",
+      "flvUrl": "http://live.xhscdn.com/live/570560845831944583.flv",
+      "startTime": 1795821946000
+    },
+    "xhw": {
+      "id": "xhw",
+      "roomId": "570563793458310766",
+      "status": 2,
+      "title": "新华网",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/68391049ffe18a0001091646.jpg",
+      "host": "新华网",
+      "homeId": "63301151000000002303b082",
+      "xsecToken": "ABLtSyDe7rlCJxJvrvo_u3Lo0srb-o0qYc10OQll5I40g=",
+      "flvUrl": "http://live.xhscdn.com/live/570563793458310766.flv",
+      "startTime": 1795998219000
+    }
+  },
+  "errors": []
+}
