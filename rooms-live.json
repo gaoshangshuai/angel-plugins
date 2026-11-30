@@ -1,18 +1,18 @@
 {
-  "updated": "2026-11-30T08:07:11.903Z",
+  "updated": "2026-11-30T21:11:59.158Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
       "id": "cctv",
-      "roomId": "570563192879130016",
+      "roomId": "570564606811235504",
       "status": 2,
       "title": "央视网",
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6899abd39ecf5f00013d0280.jpg",
       "host": "央视网",
       "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOCcFhdbiCO_L9EnqjgzMBRQ=",
-      "flvUrl": "http://live.xhscdn.com/live/570563192879130016.flv",
-      "startTime": 1795961932000,
+      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOHRGVC-1Y3yI6rNTGX2UqUw=",
+      "flvUrl": "http://live.xhscdn.com/live/570564606811235504.flv",
+      "startTime": 1796046194000,
       "source": "onebox"
     },
     "kuaikan": {
@@ -26,20 +26,7 @@
       "xsecToken": "AB3nzI68SUEgf4lF6yFGrFVgcvA6XI34-NIQtCSSSD__vcNyNuMqJruhYpzF3y3dr2",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
-    },
-    "ckxx": {
-      "id": "ckxx",
-      "roomId": "570564114399945924",
-      "status": 2,
-      "title": "老片回放《少年包青天》第一部",
-      "cover": "https://xhslive-image.xhscdn.com/live_helper/1040g1103286dne3amg005ou68o59gvudtqc9ra8",
-      "host": "参考消息",
-      "homeId": "63c6460a0000000026007fcd",
-      "xsecToken": "ABdmcTAiB5L6Lae_ye6dRuZBPPwg40_yarIWsM7mDhT1Dq0Pf75N4AQyDZ1HOdBwhH",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
     },
     "ysp": {
       "id": "ysp",
@@ -52,20 +39,20 @@
       "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04vFSgtRBgtJDJV7JcWTJiJE=",
       "flvUrl": "http://live.xhscdn.com/live/570564139365588861.flv",
       "startTime": 1796018166000,
-      "source": "onebox"
+      "source": "cached_ssr_verified"
     },
-    "xxqg": {
-      "id": "xxqg",
-      "roomId": "570564161070148540",
+    "xhw": {
+      "id": "xhw",
+      "roomId": "570564268280339869",
       "status": 2,
-      "title": "学习强国",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
-      "host": "学习强国",
-      "homeId": "6790bdb1000000000403718b",
-      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfq19kK41paasF9h-UCfF6x4=",
-      "flvUrl": "http://live.xhscdn.com/live/570564161070148540.flv",
-      "startTime": 1796020230000,
-      "source": "onebox"
+      "title": "老片回放《重案六组》",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3285ucvjk70b05opg258ovc42q55ahng",
+      "host": "新华网",
+      "homeId": "63301151000000002303b082",
+      "xsecToken": "ABt-_Mn7ccMiPDkd7vvK2ab058-zEFwdF-Jb3PVHpZJ8ZZL15VpA5veabBdT0Ghodb",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     }
   },
   "errors": []
