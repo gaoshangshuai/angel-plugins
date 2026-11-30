@@ -1,0 +1,105 @@
+{
+  "apiVersion": 1,
+  "sourceName": "My plugins",
+  "plugins": [
+    {
+      "pluginId": "youku",
+      "version": "1.1.1",
+      "platform": "youku",
+      "platformName": "优酷直播",
+      "platformDescription": "优酷直播 live.youku.com（支持账号登录与会员画质）",
+      "zipURL": "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/youku-1.1.1.zip",
+      "sha256": "880c638f31a202a91fb8cd7fe22ba34695e8a6f91301b9bdbb1866c317adbf24",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ],
+        "supportsStatusCheck": false,
+        "supportsValidation": false
+      },
+      "capabilities": {
+        "categories": {
+          "status": "available"
+        },
+        "rooms": {
+          "status": "available"
+        },
+        "playback": {
+          "status": "available",
+          "reason": "匿名走中转 720P；登录后额外提供 MTOP 会员画质线路，由服务端按会员态下发可用清晰度"
+        },
+        "search": {
+          "status": "available"
+        },
+        "roomDetail": {
+          "status": "available"
+        },
+        "liveState": {
+          "status": "available"
+        },
+        "shareResolve": {
+          "status": "available"
+        }
+      },
+      "icon": "assets/live_card_youku.png",
+      "iosIcon": "assets/live_card_youku.png",
+      "macosIcon": "assets/live_card_youku.png",
+      "tvosIcon": "assets/live_card_youku.png",
+      "tvosBigIcon": "assets/tv_youku_big.png",
+      "tvosSmallIcon": "assets/tv_youku_small.png",
+      "tvosBigIconDark": "assets/tv_youku_big_dark.png",
+      "tvosSmallIconDark": "assets/tv_youku_small_dark.png"
+    },
+    {
+      "pluginId": "xhs-news",
+      "version": "4.1.0",
+      "platform": "xhs-news",
+      "platformName": "小红书直播",
+      "platformDescription": "小红书直播（永久主页 ID 版）。只有一个「小红书直播」分类，6 个官媒卡片常驻不空白：已拿到本场房号的显示真实直播信息，未拿到的明确标注进入方式。包内不再写死任何房间号：6 个官媒各绑定永不变化的 24 位主播主页 ID 与永久分享短链，运行时跟随短链 302 取得带 xsec_token 的真实主页，绕过风控，再从主页「直播动态」组件 / 笔记页找到本次开播房号，逐个验证出流并核对主播昵称。播放走直播间页 SSR 的原画 HLS + FLV 备线；实测 http 明文流会被拦截导致一直缓冲 0KB，故默认主线路直接改用同域名 HTTPS，并保留明文线作兼容备线",
+      "zipURL": "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/xhs-news-4.1.0.zip",
+      "sha256": "f1f4ce829a262c14a1f32974d9c74ba0b9758e169aa36f4f7ae1bd4320e533e2",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ],
+        "supportsStatusCheck": false,
+        "supportsValidation": false
+      },
+      "capabilities": {
+        "categories": {
+          "status": "available"
+        },
+        "rooms": {
+          "status": "available"
+        },
+        "playback": {
+          "status": "available",
+          "reason": "小红书直播间页 SSR：GET www.xiaohongshu.com/livestream/<roomId>?source=web_live_list（iPhone Safari UA + Referer app.xhs.cn）→ liveStream.roomData.roomInfo.pullConfig → h264[].master_url，原画 HLS 与 3 路 FLV 备线直连可播，零 Cookie 零 x-s 签名。房号由永久主页 ID / 分享短链在运行时发现，不写死、不依赖远程房号表"
+        },
+        "search": {
+          "status": "available",
+          "reason": "支持官媒名、直播间分享链接、主播主页分享链接、笔记分享短链（笔记页点头像进直播间）、xhslink 短链，以及「@快看 在小红书… https://xhslink.cn/o/…」这类整段分享口令。粘贴链接会立即按永久主页 ID 绑定并播放"
+        },
+        "roomDetail": {
+          "status": "available"
+        },
+        "liveState": {
+          "status": "available"
+        },
+        "shareResolve": {
+          "status": "available"
+        }
+      },
+      "icon": "assets/live_card_xhs_news.png",
+      "iosIcon": "assets/live_card_xhs_news.png",
+      "macosIcon": "assets/live_card_xhs_news.png",
+      "tvosIcon": "assets/live_card_xhs_news.png",
+      "tvosBigIcon": "assets/tv_xhs_news_big.png",
+      "tvosSmallIcon": "assets/tv_xhs_news_small.png",
+      "tvosBigIconDark": "assets/tv_xhs_news_big_dark.png",
+      "tvosSmallIconDark": "assets/tv_xhs_news_small_dark.png"
+    }
+  ]
+}
