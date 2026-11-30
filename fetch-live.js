@@ -38,6 +38,9 @@ const CHANNELS = [
   { id: 'xxqg',    name: '学习强国', homeId: '6790bdb1000000000403718b' }
 ];
 const BY_HOME = new Map(CHANNELS.map(c => [c.homeId.toLowerCase(), c]));
+// 个别官媒在搜索里会以别名/矩阵号出现；只在该频道本次没抓到时额外试一次
+const ALIASES = { xhw: ['新华社'] };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function findChrome() {
   const candidates = [
@@ -204,32 +207,54 @@ function pickNotes(body) {
   let previous = {};
   try { previous = (JSON.parse(fs.readFileSync(OUT, 'utf8')).channels) || {}; } catch (e) {}
 
+  let captchaHits = 0;
   for (const ch of CHANNELS) {
-    // 通道② 先搜「<名称> 直播」：无 type 的笔记搜索会返回 live_v2 卡片
-    // 通道① 再搜 type=live：触发用户 onebox
+    // 先用免签名 SSR 探活上次的房号：仍在播就不发搜索请求。
+    // 实测「6 频道 × 2 关键词 = 12 次搜索 / 轮」连续几轮会把账号打到
+    // website-login/captcha（要求 App 扫码）；按需搜索可把常规一轮降到 2~3 次。
+    const old = previous[ch.id];
+    if (old && Number(old.status) === 2 && /^\d{10,24}$/.test(String(old.roomId || '')) &&
+        await verifyRoom(String(old.roomId))) {
+      live[ch.id] = Object.assign({}, old, { source: 'cached_ssr_verified' });
+      console.log('[keep] ' + ch.name + ' ' + old.roomId + ' 仍在播，跳过搜索');
+      continue;
+    }
+
     const urls = [
       'https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(ch.name + ' 直播'),
       'https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(ch.name) + '&type=live'
     ];
+    for (const alias of (ALIASES[ch.id] || [])) {
+      urls.push('https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(alias) + '&type=live');
+    }
     for (const url of urls) {
       const before = validResponses;
       try {
         await page.goto('about:blank');
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-        for (let i = 0; i < 18 && validResponses === before; i++) await new Promise(r => setTimeout(r, 500));
+        for (let i = 0; i < 18 && validResponses === before; i++) await sleep(500);
+        const title = await page.evaluate(() => document.title).catch(() => '');
+        if (/website-login\/captcha|安全验证|请求太频繁/.test(page.url() + title)) {
+          captchaHits++;
+          result.errors.push(ch.id + ': 触发小红书安全验证，本轮停止搜索（需账号本人在 App 扫码解除）');
+          break;                       // 立刻止损，避免风控越打越深
+        }
       } catch (e) {
         result.errors.push(ch.id + ': ' + String(e.message).slice(0, 120));
       }
-      await new Promise(r => setTimeout(r, 500));
+      await sleep(1200 + Math.floor(Math.random() * 1200));
     }
+    if (captchaHits > 0) break;        // 已被风控，剩余频道一律不再请求
   }
   await browser.close();
+  if (captchaHits > 0) console.log('[warn] 本轮命中安全验证 ' + captchaHits + ' 次；搜索通道被限流，已在日志中标注');
 
   // 按频道合并：本次抓到的直接覆盖；本次没抓到的旧房号做一次免签名 SSR 探活，
   // 仍在播就保留（避免搜索抖动导致卡片突然变灰），已下播就删掉。
   // 全线失败（风控 / Cookie 过期）时完全保留上次结果，避免列表突然全灭。
   result.channels = Object.assign({}, previous);
-  if (validResponses > 0) {
+  // live 里可能含有「SSR 探活保住、本轮没发任何搜索」的频道，也算有效结果
+  if (validResponses > 0 || Object.keys(live).length > 0) {
     Object.assign(result.channels, live);
     for (const ch of CHANNELS) {
       if (live[ch.id]) continue;
