@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T07:38:40.996550Z",
+  "updated": "2026-11-30T08:07:11.903Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
@@ -10,21 +10,23 @@
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6899abd39ecf5f00013d0280.jpg",
       "host": "央视网",
       "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABYnZdGoz9Bloz_6EcwywX9llmxKZCTZ1PqE00kQ854xs=",
+      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOCcFhdbiCO_L9EnqjgzMBRQ=",
       "flvUrl": "http://live.xhscdn.com/live/570563192879130016.flv",
-      "startTime": 1795961932000
+      "startTime": 1795961932000,
+      "source": "onebox"
     },
     "kuaikan": {
       "id": "kuaikan",
       "roomId": "570560845831944583",
       "status": 2,
       "title": "鲜花舍快看放映厅《武林外传》",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/66cd3ad48d90870001615254.jpg",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3283grlpp6c705p07r5m7uan5ub7lqs0",
       "host": "快看",
       "homeId": "6407d96c000000001f032ae5",
-      "xsecToken": "ABSClGkxZ27hhvFh8HvaBp1qFbHaA-RVAsPIZ3OG5DZwI=",
-      "flvUrl": "http://live.xhscdn.com/live/570560845831944583.flv",
-      "startTime": 1795821946000
+      "xsecToken": "AB3nzI68SUEgf4lF6yFGrFVgcvA6XI34-NIQtCSSSD__vcNyNuMqJruhYpzF3y3dr2",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     },
     "ckxx": {
       "id": "ckxx",
@@ -34,7 +36,7 @@
       "cover": "https://xhslive-image.xhscdn.com/live_helper/1040g1103286dne3amg005ou68o59gvudtqc9ra8",
       "host": "参考消息",
       "homeId": "63c6460a0000000026007fcd",
-      "xsecToken": "ABtNCVX88Rexy4aaS7vMjOFIJsnU1qsmIwUA1T9kdcQ0HVoAi-pWRp8dlHDXXLjFfV",
+      "xsecToken": "ABdmcTAiB5L6Lae_ye6dRuZBPPwg40_yarIWsM7mDhT1Dq0Pf75N4AQyDZ1HOdBwhH",
       "flvUrl": "",
       "startTime": 0,
       "source": "search_notes_live_v2"
@@ -43,26 +45,14 @@
       "id": "ysp",
       "roomId": "570564139365588861",
       "status": 2,
-      "title": "经典剧集《武林外传》放映中",
-      "cover": "https://xhslive-image.xhscdn.com/live_helper/1040g1103286edp5hmi005nlcb4sg8r8hbdd52ng",
+      "title": "央视频",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
       "host": "央视频",
       "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABN3FV3_Q46_k4YDHLoBhdRGKWnO0XCfScTFrZ2lxgPyvN3bzoNyBPVP3Cuu-P7Byy",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
-    },
-    "xhw": {
-      "id": "xhw",
-      "roomId": "570563793458310766",
-      "status": 3,
-      "title": "神舟二十三号载人飞船返回地球（回放）",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/68391049ffe18a0001091646.jpg",
-      "host": "新华网",
-      "homeId": "63301151000000002303b082",
-      "xsecToken": "ABLtSyDe7rlCJxJvrvo_u3Lo0srb-o0qYc10OQll5I40g=",
-      "flvUrl": "http://live.xhscdn.com/live/570563793458310766.flv",
-      "startTime": 1795998219000
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04vFSgtRBgtJDJV7JcWTJiJE=",
+      "flvUrl": "http://live.xhscdn.com/live/570564139365588861.flv",
+      "startTime": 1796018166000,
+      "source": "onebox"
     },
     "xxqg": {
       "id": "xxqg",
@@ -72,9 +62,10 @@
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
       "host": "学习强国",
       "homeId": "6790bdb1000000000403718b",
-      "xsecToken": "ABbMaRwKfNvPm1CJRIZIG2hFWC9FOkdmLPiVIlnMaFgIc=",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfq19kK41paasF9h-UCfF6x4=",
       "flvUrl": "http://live.xhscdn.com/live/570564161070148540.flv",
-      "startTime": 1796020230000
+      "startTime": 1796020230000,
+      "source": "onebox"
     }
   },
   "errors": []
