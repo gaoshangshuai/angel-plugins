@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-03T10:03:53.351Z",
+  "updated": "2026-12-04T07:09:29.063Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
       "id": "cctv",
-      "roomId": "570568269244583599",
+      "roomId": "570569944298612173",
       "status": 2,
       "title": "央视网",
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6899abd39ecf5f00013d0280.jpg",
       "host": "央视网",
       "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOLT-Vq_lifM0LyFREHj920M=",
-      "flvUrl": "http://live.xhscdn.com/live/570568269244583599.flv",
-      "startTime": 1796264489000,
+      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOJzMJ4l0J-pbJlpL9pq8Y08=",
+      "flvUrl": "http://live.xhscdn.com/live/570569944298612173.flv",
+      "startTime": 1796364258000,
       "source": "onebox"
     },
     "kuaikan": {
@@ -41,17 +41,17 @@
       "startTime": 0,
       "source": "cached_ssr_verified"
     },
-    "ysp": {
-      "id": "ysp",
-      "roomId": "570568630173479108",
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570569969967179696",
       "status": 2,
-      "title": "央视频",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
-      "host": "央视频",
-      "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04ix0F-cLXkiTkgH02r9sa5k=",
-      "flvUrl": "http://live.xhscdn.com/live/570568630173479108.flv",
-      "startTime": 1796285887000,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfhErc8OR5riBr7zFzaavfoY=",
+      "flvUrl": "http://live.xhscdn.com/live/570569969967179696.flv",
+      "startTime": 1796365813000,
       "source": "onebox"
     }
   },
