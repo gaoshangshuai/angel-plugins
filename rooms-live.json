@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T16:00:06.820Z",
+  "updated": "2026-12-04T23:09:59.121Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
@@ -13,7 +13,7 @@
       "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHODRdiCySgdqGJyP4nTP-3Gs=",
       "flvUrl": "http://live.xhscdn.com/live/570570284824637120.flv",
       "startTime": 1796384546000,
-      "source": "onebox"
+      "source": "cached_ssr_verified"
     },
     "kuaikan": {
       "id": "kuaikan",
