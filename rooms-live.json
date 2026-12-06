@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T02:45:24.549Z",
+  "updated": "2026-12-06T10:58:52.676Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
@@ -52,7 +52,7 @@
       "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfgb01ZKR02P_3yuNFRfveR8=",
       "flvUrl": "http://live.xhscdn.com/live/570572586943911365.flv",
       "startTime": 1796521807000,
-      "source": "onebox"
+      "source": "cached_ssr_verified"
     }
   },
   "errors": []
