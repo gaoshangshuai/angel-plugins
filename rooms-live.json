@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T19:12:52.584Z",
+  "updated": "2026-12-07T01:19:33.068Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
@@ -30,16 +30,29 @@
     },
     "xhw": {
       "id": "xhw",
-      "roomId": "570567136999653937",
+      "roomId": "570574008659815816",
       "status": 2,
-      "title": "老片回放《重案六组》",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g0503288ob5iln0ig5opg258ovc42447p830",
+      "title": "新华网",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/68391049ffe18a0001091646.jpg",
       "host": "新华网",
       "homeId": "63301151000000002303b082",
-      "xsecToken": "ABBO5yDfOTANRh5DzmySmoISTRKRVk2kHOLnAsX7MxkR1fbDHNk5yIWLCxTFmmxogC",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "cached_ssr_verified"
+      "xsecToken": "ABs518ZrExX-nUMuCXUlq2htNddyZjvSaHjHE2Tvt44Og=",
+      "flvUrl": "http://live.xhscdn.com/live/570574008659815816.flv",
+      "startTime": 1796606434000,
+      "source": "onebox"
+    },
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570573983915746719",
+      "status": 2,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfl8OWrq_i2y4_B_R7drhsZA=",
+      "flvUrl": "http://live.xhscdn.com/live/570573983915746719.flv",
+      "startTime": 1796605204000,
+      "source": "onebox"
     }
   },
   "errors": []
