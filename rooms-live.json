@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T10:05:27.598Z",
+  "updated": "2026-12-07T23:48:25.395Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
@@ -13,7 +13,7 @@
       "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOClc_0I6ZFFN6CvmIF5V-0w=",
       "flvUrl": "http://live.xhscdn.com/live/570574101890863898.flv",
       "startTime": 1796612071000,
-      "source": "onebox"
+      "source": "cached_ssr_verified"
     },
     "kuaikan": {
       "id": "kuaikan",
@@ -30,29 +30,16 @@
     },
     "xhw": {
       "id": "xhw",
-      "roomId": "570574519059013777",
+      "roomId": "570574797813622779",
       "status": 2,
-      "title": "军事专家带你沉浸式看中国航展",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328f6re4pn0bg5opg258ovc4222l7gkg",
+      "title": "老片回放《重案六组》",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/68391049ffe18a0001091646.jpg",
       "host": "新华网",
       "homeId": "63301151000000002303b082",
-      "xsecToken": "AB7P1s1WJWA-mqs6inGt8GVHpXInr822Rkc9rB905D12BbChG6NVYUu6ABaajtz5_n",
+      "xsecToken": "AB9iIbk2P_gsvabRBlzP-5iotd2t5OQP7iS1Zjfpe-4fqUgUD3244eFhd-a-l2MXzh",
       "flvUrl": "",
       "startTime": 0,
       "source": "search_notes_live_v2"
-    },
-    "xxqg": {
-      "id": "xxqg",
-      "roomId": "570574319206073782",
-      "status": 2,
-      "title": "学习强国",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
-      "host": "学习强国",
-      "homeId": "6790bdb1000000000403718b",
-      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfl8OWrq_i2y4_B_R7drhsZA=",
-      "flvUrl": "http://live.xhscdn.com/live/570574319206073782.flv",
-      "startTime": 1796625007000,
-      "source": "onebox"
     }
   },
   "errors": []
