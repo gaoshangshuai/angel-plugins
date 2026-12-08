@@ -1,5 +1,5 @@
 /**
- * CCTV 节目官网 · 片库 插件  V20261209少儿动画版（搜索动画城修复）
+ * CCTV 节目官网 · 片库   插件  V20261209少儿动画版（搜索动画城修复）
  *
  * 目标页面：https://tv.cctv.cn/yxg/index.shtml（片库）
  *           https://tv.cctv.com/lm/index.shtml（栏目大全）
@@ -19,9 +19,15 @@
  * 栏目页 https://tv.cctv.cn/lm/zjkx/ 内嵌 topicID=TOPC1451558190239536，
  * 其 JS(index_220402.js) 调 zy.api.cntv.cn/NewVideo/getVideoListByColumn，
  * 参数 id/n/sort/p/d(年份)/mode/serviceId。注意必须走 zy.api.cntv.cn，
- * api.cntv.cn 会 302 循环。mode=0=完整视频(1000期)，mode=1=精彩片段。
- * tab 首屏给「全部+6个年份」卡片，点进去按年份抓全部期数、按年份分组返回，
- * 实测 1000 期 / 2014-2019 / 2.6s / 850 明文高清。
+ * api.cntv.cn 会 302 循环。mode=0=完整视频，mode=1=精彩片段。
+ * 年份覆盖 2009-2019（d='' 只给 2014-2019 共1000期，老年份须逐年 d=2020 抓）。
+ * 全部期数实测 3062 期 / 12 年份分组（含重播片 time 落在 2008）/ 850 明文高清。
+ *
+ * 两个关键坑（逆向实证）：
+ * ① 重复循环：XPTV 会持续请求下一页，getCards 若每页都返回年份卡片就无限重复；
+ *   解法 = page>1 返回空列表。
+ * ② 限流：CDN 对相同 URL + Mozilla UA 返回 302；解法 = URL 加随机 _ 参数
+ *   + UA 用 AppleCoreMedia。实测 2011 年 Mozilla=0期 / AppleCoreMedia=733期。
  *
  * ── 逆向链路（均为官方公开、无签名、无鉴权） ─────────────────────────────
  * 1) 列表（游标按页）
@@ -150,14 +156,14 @@ let appConfig = {
     title: 'CCTV片库',
     site: 'https://tv.cctv.cn/yxg/',
     tabs: [
-        { name: '少儿',     ext: { src: 'sha' } ,ui:1},
-        { name: '动画',     ext: { src: 'dh' },ui:1 },
+        { name: '少儿',     ext: { src: 'sha' },ui:1},
+        { name: '动画',     ext: { src: 'dh' },ui:1},
         { name: '走近科学', ext: { src: 'zjkx' },ui:1},
         { name: '电视剧',   ext: { src: 'dsj' } },
         { name: '动画片',   ext: { src: 'dhp' } },
         { name: '纪录片',   ext: { src: 'jlp' } },
         { name: '特别节目', ext: { src: 'tbjm' } },
-        
+       
     ],
 };
 
@@ -195,51 +201,87 @@ function buildM3u8(guid, host, br) {
 }
 
 // ══ 走近科学 tab（专用接口 zy.api.cntv.cn，年份筛选 + 全部期数） ══════
-// 抓某一年（year 为空=全部）的完整视频列表（mode=0），分页并发，带缓存。
-async function getZjkxEpisodes(year) {
+// 抓单一年份的完整视频列表（mode=0），分页并发，带缓存。
+// 注意：接口 d= 传空时只返回最近 6 年（2014-2019）共 1000 期，
+//       2009-2013 老期数必须逐年在 d= 参数里指定才能拿到。
+async function fetchZjkxYear(year) {
     year = String(year || '').trim();
-    if (!/^\d{4}$/.test(year)) year = '';
     if (ZJKX_CACHE[year]) return ZJKX_CACHE[year];
     const out = [];
     const seen = new Set();
-    // 全部=50页；单年最多约12页（170-224期/20）。多留余量，遇空页提前停。
-    const maxPage = year ? 20 : 60;
-    const fetchPage = async (p) => {
-        const url = ZJKX_API + '?id=' + ZJKX_TOPC + '&n=20&sort=desc&p=' + p +
-            '&d=' + encodeURIComponent(year) + '&mode=0&serviceId=tvcctv';
+    // 加随机 _ 参数：CDN 对完全相同的 URL 会命中 302 限流缓存，随机化可绕过。
+    const mkUrl = (p) => ZJKX_API + '?id=' + ZJKX_TOPC + '&n=20&sort=desc&p=' + p +
+        '&d=' + encodeURIComponent(year) + '&mode=0&serviceId=tvcctv&_=' + Math.random().toString(36).slice(2);
+    // UA 用 AppleCoreMedia：实测 Mozilla UA 会被 CDN 302 限流，AppleCoreMedia 正常返回。
+    const HDR = { 'User-Agent': UA_MEDIA, 'Referer': 'https://tv.cctv.cn/lm/zjkx/' };
+    // 单次请求（空结果重试 1 次即可，多了会在尾页空页上请求风暴）
+    const getPage = async (p, retry) => {
+        retry = retry === undefined ? 1 : retry;
         try {
-            const res = await $fetch.get(url, { headers: { 'User-Agent': UA, 'Referer': 'https://tv.cctv.cn/lm/zjkx/' } });
-            const j = safeJson(res.data, {});
-            return ((j.data || {}).list) || [];
-        } catch (e) { return []; }
-    };
-    const BATCH = 12;
-    const jobs = [];
-    for (let p = 1; p <= maxPage; p++) jobs.push(p);
-    for (let i = 0; i < jobs.length; i += BATCH) {
-        const pages = await Promise.all(jobs.slice(i, i + BATCH).map(fetchPage));
-        let batchEmpty = 0;
-        for (const lst of pages) {
-            if (!lst || !lst.length) { batchEmpty++; continue; }
-            for (const it of lst) {
-                const guid = String(it.guid || '');
-                const title = String(it.title || '').trim();
-                if (!guid || !title || seen.has(guid)) continue;
-                seen.add(guid);
-                const tm = String(it.time || '');
-                out.push({ title: title, guid: guid, time: tm, year: tm.slice(0, 4) });
+            const res = await $fetch.get(mkUrl(p), { headers: HDR });
+            const lst = ((safeJson(res.data, {}).data || {}).list) || [];
+            if (!lst.length && retry > 0) {
+                await new Promise(r => setTimeout(r, 100));
+                return getPage(p, retry - 1);
             }
+            return lst;
+        } catch (e) {
+            if (retry > 0) { await new Promise(r => setTimeout(r, 100)); return getPage(p, retry - 1); }
+            return [];
         }
-        // 整批都空 → 后面也不会有数据，提前收敛（防止年份筛选空页空跑）
-        if (batchEmpty === pages.length && i >= BATCH) break;
+    };
+    const absorb = (lst) => {
+        for (const it of lst) {
+            const guid = String(it.guid || '');
+            const title = String(it.title || '').trim();
+            if (!guid || !title || seen.has(guid)) continue;
+            seen.add(guid);
+            const tm = String(it.time || '');
+            out.push({ title: title, guid: guid, time: tm, year: tm.slice(0, 4) });
+        }
+    };
+    // 接口 total 虚高(含重播混排)，不能按 total 算页数；用「整批空页」收敛。
+    // 并发 6，单年最多 50 页(733期=37页留余量)，遇到连续两批全空即停。
+    const BATCH = 10;
+    let emptyBatches = 0;
+    for (let p = 1; p <= 50; p += BATCH) {
+        const ps = [];
+        for (let k = 0; k < BATCH && (p + k) <= 50; k++) ps.push(p + k);
+        const pages = await Promise.all(ps.map(getPage));
+        let got = 0;
+        pages.forEach(lst => { if (lst.length) { absorb(lst); got += lst.length; } });
+        if (got === 0) { emptyBatches++; if (emptyBatches >= 2) break; }
+        else emptyBatches = 0;
     }
     out.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
     ZJKX_CACHE[year] = out;
     return out;
 }
 
-// 走近科学的年份列表（写死的真实分布，避免每次请求接口）
-const ZJKX_YEARS = ['2019', '2018', '2017', '2016', '2015', '2014'];
+// 抓某一年（year 为空=全部 2009-2019）的完整视频列表。
+// 全部 = 逐年抓取后合并去重（接口 d='' 拿不到 2009-2013）。
+async function getZjkxEpisodes(year) {
+    year = String(year || '').trim();
+    if (!/^\d{4}$/.test(year)) year = '';
+    if (year) return fetchZjkxYear(year);
+    const all = [];
+    const seen = new Set();
+    for (const y of ZJKX_YEARS) {
+        const eps = await fetchZjkxYear(y);
+        for (const ep of eps) {
+            if (seen.has(ep.guid)) continue;
+            seen.add(ep.guid);
+            all.push(ep);
+        }
+    }
+    all.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+    return all;
+}
+
+// 走近科学的年份列表（写死的真实分布，2009-2019 共 11 年）
+// 各年 mode=0 去重期数：2009=191 2010=441 2011=733 2012=342 2013=269
+//                    2014=206 2015=224 2016=197 2017=191 2018=117 2019=151
+const ZJKX_YEARS = ['2019', '2018', '2017', '2016', '2015', '2014', '2013', '2012', '2011', '2010', '2009'];
 
 // 走近科学 tab：按年份分组返回剧集（XPTV 多分组结构，切换年份即筛选）
 async function getZjkxTracks(ext) {
@@ -329,13 +371,17 @@ async function getCards(ext) {
     const page = e.page || e.pg || 1;
 
     // 走近科学 tab：首屏返回「全部 + 各年份」入口卡片，点进去看该年份全部期数。
-    // 1000 期无法平铺在卡片页，用年份卡片做筛选入口最稳（不依赖 XPTV 的 filter UI）。
+    // 1000+ 期无法平铺在卡片页，用年份卡片做筛选入口最稳（不依赖 XPTV 的 filter UI）。
+    // ★ 防重复循环：XPTV 会持续请求下一页，这里只有 page=1 给卡片，page>1 一律返回空，
+    //   否则每页都返回同样的年份卡片，界面就无限重复（2018→2014→全部→2019→再循环）。
     if (isZjkx(src)) {
+        const pg = Math.max(1, parseInt(page, 10) || 1);
+        if (pg > 1) return JSON.stringify({ list: [], filter: [] });
         const yearCards = [{
             vod_id: JSON.stringify({ src: 'zjkx', year: '' }),
             vod_name: '走近科学 · 全部期数',
             vod_pic: ZJKX_POSTER,
-            vod_remarks: '2014-2019 共1000期',
+            vod_remarks: '2009-2019 全部期数',
             vod_content: '走近科学 完整视频，按年份筛选',
             ext: { src: 'zjkx', year: '' },
         }];
@@ -701,7 +747,7 @@ async function search(ext) {
                 vod_id: JSON.stringify(fullExt),
                 vod_name: y ? ('走近科学 ' + y + '年') : '走近科学 · 全部期数',
                 vod_pic: ZJKX_POSTER,
-                vod_remarks: y ? (y + '年全部期数') : '2014-2019 共1000期',
+                vod_remarks: y ? (y + '年全部期数') : '2009-2019 全部期数',
                 vod_pubdate: '',
                 ext: fullExt,
             });
