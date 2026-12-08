@@ -1,9 +1,27 @@
 /**
- * CCTV 节目官网 · 片库  插件  V20261209少儿动画版
+ * CCTV 节目官网 · 片库   插件  V20261209少儿动画版（搜索动画城修复）
  *
  * 目标页面：https://tv.cctv.cn/yxg/index.shtml（片库）
  *           https://tv.cctv.com/lm/index.shtml（栏目大全）
- * 六个 tab：电视剧 / 动画片 / 纪录片 / 特别节目 / 少儿 / 动画
+ * 七个 tab：电视剧 / 动画片 / 纪录片 / 特别节目 / 少儿 / 动画 / 走近科学
+ *
+ * ── 本次修复：搜「动画城」只出小鲤鱼/哪吒、出不来动画城 ─────────────────
+ * 根因：央视搜索页(search.cctv.cn)正文明确返回「抱歉，没有找到动画城的相关」，
+ *       「[动画城]家有儿女」这类老剧根本不在搜索索引里，只在第一动画乐园栏目
+ *       往期(getVideoListByColumn mode=1)中。故搜索只能拿到两条「相关推荐」。
+ * 修复：① 加 LM_ALIAS 关键词→栏目直达表：搜「动画城」直接返回一张指向
+ *          TOPC1451378857272262 的卡片(带 filter=动画城)，getTracks 抓全栏目后
+ *          按标题过滤 → 实抓 353 集，全部归入 2010 年分组，2 秒返回。
+ *       ② 搜索页 URL 正则从写死 tv.cctv.cn 放宽到 *.cctv.cn/com 全子域；
+ *       ③ 排除已失效的 donghua.cctv.cn 老域名专辑(VDN 返回「该视频不存在」)。
+ *
+ * ── 本次新增：走近科学 tab（年份筛选 + 全部期数） ──────────────────────
+ * 栏目页 https://tv.cctv.cn/lm/zjkx/ 内嵌 topicID=TOPC1451558190239536，
+ * 其 JS(index_220402.js) 调 zy.api.cntv.cn/NewVideo/getVideoListByColumn，
+ * 参数 id/n/sort/p/d(年份)/mode/serviceId。注意必须走 zy.api.cntv.cn，
+ * api.cntv.cn 会 302 循环。mode=0=完整视频(1000期)，mode=1=精彩片段。
+ * tab 首屏给「全部+6个年份」卡片，点进去按年份抓全部期数、按年份分组返回，
+ * 实测 1000 期 / 2014-2019 / 2.6s / 850 明文高清。
  *
  * ── 逆向链路（均为官方公开、无签名、无鉴权） ─────────────────────────────
  * 1) 列表（游标按页）
@@ -75,6 +93,17 @@ const LM_COL_API = 'https://api.cntv.cn/NewVideo/getVideoListByColumn';
 // 栏目往期抓取结果缓存（2000条抓取较重，同一栏目二次点开直接命中）
 const LM_CACHE = {};
 
+// ── 走近科学专用配置（2026-12-08 新增） ────────────────────────────────
+// 栏目页 https://tv.cctv.cn/lm/zjkx/ 内嵌 topicID，JS 用下面这个接口：
+//   zy.api.cntv.cn/NewVideo/getVideoListByColumn?id=<TOPC>&n=20&sort=desc
+//     &p=<页>&d=<年份|空>&mode=<0完整视频|1精彩片段>&serviceId=tvcctv
+// 注意：必须走 zy.api.cntv.cn 域名，api.cntv.cn 会 302 循环。
+// mode=0 完整视频 = 用户要的「所有期数」：50 页 / 1000 期 / 2014-2019 六个年份。
+// mode=1 精彩片段（[走近科学]…短片），默认不取。
+const ZJKX_TOPC = 'TOPC1451558190239536';
+const ZJKX_API = 'https://zy.api.cntv.cn/NewVideo/getVideoListByColumn';
+const ZJKX_CACHE = {};   // 按年份缓存，二次点开秒开
+
 // 明文链路：唯一可用的高清档（850）。450 为低清回退。
 const HLS_BASE = 'https://hls.cntv.lxdns.com/asp/hls/';
 // 同内容的备用明文域名（850 档同样有效，用于线路容灾）
@@ -97,15 +126,28 @@ const LM_TABS = {
     sha: { fc: '少儿', name: '少儿' },
     dh:  { fc: '动画', name: '动画' },
 };
+const isZjkx = (src) => src === 'zjkx';
+// 老栏目关键词 → 栏目入口直达表。
+// 央视搜索页(search.cctv.cn)的索引里没有这些老栏目里的剧集（如「[动画城]家有儿女」），
+// 搜关键词只会返回「抱歉没有找到相关」+ 几条不相干的相关推荐。
+// 这些剧集真实存在，但只躺在栏目往期(getVideoListByColumn mode=1)里，故这里做直达映射。
+const LM_ALIAS = [
+    { kw: '动画城',     name: '动画城（第一动画乐园）', topc: 'TOPC1451378857272262', filter: '动画城' },
+    { kw: '第一动画乐园', name: '第一动画乐园',           topc: 'TOPC1451378857272262', filter: '' },
+];
 const isLm = (src) => !!LM_TABS[src];
+// 央视动漫频道老域名：页面 DNS 已失效、VDN 返回「该视频不存在」，搜索页里出现的
+// 历史专辑点开播不了，直接排除，避免污染结果。
+const DEAD_HOSTS = ['donghua.cctv.cn'];
 
 let appConfig = {
     ver: 1,
     title: 'CCTV片库',
     site: 'https://tv.cctv.cn/yxg/',
     tabs: [
-        { name: '少儿',     ext: { src: 'sha' },ui:1 },
-        { name: '动画',     ext: { src: 'dh' },ui:1 },
+        { name: '少儿',     ext: { src: 'sha' },ui:1},
+        { name: '动画',     ext: { src: 'dh' },ui:1},
+        { name: '走近科学', ext: { src: 'zjkx' },ui:1},
         { name: '电视剧',   ext: { src: 'dsj' } },
         { name: '动画片',   ext: { src: 'dhp' } },
         { name: '纪录片',   ext: { src: 'jlp' } },
@@ -145,6 +187,60 @@ function buildM3u8(guid, host, br) {
     const base = host || HLS_BASE;
     const bitrate = br || BR;
     return base + bitrate + '/0303000a/3/default/' + guid + '/' + bitrate + '.m3u8';
+}
+
+// ══ 走近科学 tab（专用接口 zy.api.cntv.cn，年份筛选 + 全部期数） ══════
+// 抓某一年（year 为空=全部）的完整视频列表（mode=0），分页并发，带缓存。
+async function getZjkxEpisodes(year) {
+    year = String(year || '').trim();
+    if (!/^\d{4}$/.test(year)) year = '';
+    if (ZJKX_CACHE[year]) return ZJKX_CACHE[year];
+    const out = [];
+    const seen = new Set();
+    // 全部=50页；单年最多约12页（170-224期/20）。多留余量，遇空页提前停。
+    const maxPage = year ? 20 : 60;
+    const fetchPage = async (p) => {
+        const url = ZJKX_API + '?id=' + ZJKX_TOPC + '&n=20&sort=desc&p=' + p +
+            '&d=' + encodeURIComponent(year) + '&mode=0&serviceId=tvcctv';
+        try {
+            const res = await $fetch.get(url, { headers: { 'User-Agent': UA, 'Referer': 'https://tv.cctv.cn/lm/zjkx/' } });
+            const j = safeJson(res.data, {});
+            return ((j.data || {}).list) || [];
+        } catch (e) { return []; }
+    };
+    const BATCH = 12;
+    const jobs = [];
+    for (let p = 1; p <= maxPage; p++) jobs.push(p);
+    for (let i = 0; i < jobs.length; i += BATCH) {
+        const pages = await Promise.all(jobs.slice(i, i + BATCH).map(fetchPage));
+        let batchEmpty = 0;
+        for (const lst of pages) {
+            if (!lst || !lst.length) { batchEmpty++; continue; }
+            for (const it of lst) {
+                const guid = String(it.guid || '');
+                const title = String(it.title || '').trim();
+                if (!guid || !title || seen.has(guid)) continue;
+                seen.add(guid);
+                const tm = String(it.time || '');
+                out.push({ title: title, guid: guid, time: tm, year: tm.slice(0, 4) });
+            }
+        }
+        // 整批都空 → 后面也不会有数据，提前收敛（防止年份筛选空页空跑）
+        if (batchEmpty === pages.length && i >= BATCH) break;
+    }
+    out.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+    ZJKX_CACHE[year] = out;
+    return out;
+}
+
+// 走近科学的年份列表（写死的真实分布，避免每次请求接口）
+const ZJKX_YEARS = ['2019', '2018', '2017', '2016', '2015', '2014'];
+
+// 走近科学 tab：按年份分组返回剧集（XPTV 多分组结构，切换年份即筛选）
+async function getZjkxTracks(ext) {
+    const year = String(ext.year || '').trim();
+    const eps = await getZjkxEpisodes(year);
+    return groupEpisodesByYear(eps, '走近科学' + (year ? ' ' + year : ''));
 }
 
 // ── 栏目列表（少儿/动画 tab，走 columnSearch） ────────────────────────
@@ -226,6 +322,31 @@ async function getCards(ext) {
     try { e = typeof ext === 'string' ? JSON.parse(ext) : (ext || {}); } catch (err) { e = {}; }
     const src = e.src || 'dsj';
     const page = e.page || e.pg || 1;
+
+    // 走近科学 tab：首屏返回「全部 + 各年份」入口卡片，点进去看该年份全部期数。
+    // 1000 期无法平铺在卡片页，用年份卡片做筛选入口最稳（不依赖 XPTV 的 filter UI）。
+    if (isZjkx(src)) {
+        const yearCards = [{
+            vod_id: JSON.stringify({ src: 'zjkx', year: '' }),
+            vod_name: '走近科学 · 全部期数',
+            vod_pic: '',
+            vod_remarks: '2014-2019 共1000期',
+            vod_content: '走近科学 完整视频，按年份筛选',
+            ext: { src: 'zjkx', year: '' },
+        }];
+        ZJKX_YEARS.forEach(y => {
+            yearCards.push({
+                vod_id: JSON.stringify({ src: 'zjkx', year: y }),
+                vod_name: '走近科学 ' + y + '年',
+                vod_pic: '',
+                vod_remarks: y + '年全部期数',
+                vod_content: '走近科学 ' + y + '年 完整视频',
+                ext: { src: 'zjkx', year: y },
+            });
+        });
+        return JSON.stringify({ list: yearCards, filter: [] });
+    }
+
     const filter = { area: e.area, year: e.year, type: e.type, letter: e.letter };
     let list = [];
     try { list = await getCardsList(src, page, filter); } catch (err) { list = []; }
@@ -339,17 +460,26 @@ async function getTracks(ext) {
     let e = {};
     try { e = typeof ext === 'string' ? JSON.parse(ext) : (ext || {}); } catch (err) { e = {}; }
 
+    // 走近科学 tab：按年份卡片取该年全部期数（mode=0 完整视频）
+    if (isZjkx(e.src)) {
+        return JSON.stringify(await getZjkxTracks(e));
+    }
+
     // 栏目 tab：抓栏目官网提 TOPC → 取往期视频（mode0 新 + mode1 老）→ 按年份分组
     if (e.lm) {
         const name = e.name || '栏目';
         const vg = String(e.vg || '');
+        // 搜索直达卡片可能直接带 topc / filter（无需抓栏目页）
+        const filter = String(e.filter || '').trim();
         // 支持调用方传入年份精确筛选（e.year / e.filters.year）
         let wantYear = String(e.year || '').trim();
         if (!wantYear && e.filters && typeof e.filters === 'object') {
             wantYear = String(e.filters.year || '').trim();
         }
         let eps = [];
-        const topc = await pickColumnTopc(e.w || '');
+        // 优先用直达卡片自带的 topc，否则抓栏目页提取
+        let topc = String(e.topc || '');
+        if (!topc) topc = await pickColumnTopc(e.w || '');
         if (topc) {
             // 缓存命中直接复用（避免每次点开都抓 147 页）
             if (LM_CACHE[topc]) {
@@ -361,16 +491,20 @@ async function getTracks(ext) {
                 } catch (err) { eps = []; }
             }
         }
+        // 关键词过滤：标题含 filter（如「动画城」）才保留
+        if (filter) {
+            eps = eps.filter(ep => String(ep.title || '').indexOf(filter) >= 0);
+        }
         if (wantYear && /^\d{4}$/.test(wantYear)) {
             eps = eps.filter(ep => ep.year === wantYear);
         }
-        if (!eps.length && vg && !wantYear) {
+        if (!eps.length && vg && !wantYear && !filter) {
             eps = [{ title: name + '（最新一期）', guid: vg, year: '', time: '' }];
         }
         // 按年份分组返回（XPTV 原生多分组：一组一年，用户可切换）
         const grouped = groupEpisodesByYear(eps, name);
         if (grouped) return JSON.stringify(grouped);
-        return JSON.stringify({ list: [{ title: wantYear ? (wantYear + '年（无内容）') : '暂无剧集', tracks: [] }] });
+        return JSON.stringify({ list: [{ title: (wantYear ? wantYear + '年' : '') + '（无内容）', tracks: [] }] });
     }
 
     const albumId = e.id || '';
@@ -532,6 +666,43 @@ async function search(ext) {
         });
     };
 
+    // 0) 老栏目关键词直达：央视搜索索引里没有的老栏目剧集（如「动画城」353集），
+    //    直接返回指向栏目往期的卡片，点开后按标题过滤 + 年份分组。
+    for (const a of LM_ALIAS) {
+        if (kw.indexOf(a.kw) >= 0 || a.kw.indexOf(kw) >= 0) {
+            const fullExt = { lm: 1, topc: a.topc, name: a.name, filter: a.filter, from: 'alias' };
+            if (!seen.has(a.topc + '|' + a.filter)) {
+                seen.add(a.topc + '|' + a.filter);
+                cards.push({
+                    vod_id: JSON.stringify(fullExt),
+                    vod_name: a.name,
+                    vod_pic: '',
+                    vod_remarks: a.filter ? ('栏目往期·含「' + a.filter + '」') : '栏目往期·全年份',
+                    vod_pubdate: '',
+                    ext: fullExt,
+                });
+            }
+        }
+    }
+
+    // 0b) 走近科学直达：搜「走近科学」返回 tab 入口（全部期数 + 各年份卡片）
+    if (kw.indexOf('走近科学') >= 0 || '走近科学'.indexOf(kw) >= 0) {
+        ZJKX_YEARS.slice().concat(['']).forEach(y => {
+            const fullExt = { src: 'zjkx', year: y, from: 'alias' };
+            const key = 'zjkx|' + y;
+            if (seen.has(key)) return;
+            seen.add(key);
+            cards.push({
+                vod_id: JSON.stringify(fullExt),
+                vod_name: y ? ('走近科学 ' + y + '年') : '走近科学 · 全部期数',
+                vod_pic: '',
+                vod_remarks: y ? (y + '年全部期数') : '2014-2019 共1000期',
+                vod_pubdate: '',
+                ext: fullExt,
+            });
+        });
+    }
+
     // 1) 在六个 tab 的前几页里按标题匹配（官方列表接口不支持关键词）
     const srcs = ['dsj', 'dhp', 'jlp', 'tbjm', 'sha', 'dh'];
     for (const src of srcs) {
@@ -559,12 +730,31 @@ async function search(ext) {
         const cleanTitle = (s) => String(s || '').replace(/<[^>]*>/g, '')
             .replace(/&[^;]+;/g, '')
             .replace(/(查看详情|官网链接|查看详情|更多|play)》?/gi, '').trim();
-        const reHref = /(?:href|lanmu1)=["'](https?:\/\/tv\.cctv\.(?:cn|com)\/[^"']*?\/(VID[AE][A-Za-z0-9]{12,})\.shtml)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi;
+        // 域名放宽到 *.cctv.cn / *.cctv.com 全子域：
+        // 「动画城频道版」「动画城之动漫季」在 donghua.cctv.cn 下，写死 tv.cctv.cn 会全漏。
+        // 同时兼容 <a title="…"><p class="bre">标题</p></a> 这类短标题卡片。
+        const reHref = /(?:href|lanmu1)=["'](https?:\/\/[a-z0-9.-]*cctv\.(?:cn|com)\/[^"']*?\/(VID[AE][A-Za-z0-9]{12,})\.shtml)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi;
+        const reTitle = /\btitle=["']([^"']{2,60})["']/i;
         let m;
         while ((m = reHref.exec(html)) !== null) {
-            // 去重前先清洗导航垃圾，避免"查看详情》"这类长垃圾标题挤掉真实标题
-            const title = cleanTitle(m[3]);
+            if (DEAD_HOSTS.some(h => m[1].indexOf(h) >= 0)) continue;
+            // 先取 a 标签文本；若为空/导航垃圾，退回 <a title="…">
+            let title = cleanTitle(m[3]);
+            if (!title || title.length < 2) {
+                const tm = reTitle.exec(m[0]);
+                title = tm ? cleanTitle(tm[1]) : title;
+            }
             hits.push({ id: m[2], title: title, isAlbum: m[2].indexOf('VIDA') === 0 });
+        }
+        // 兜底：单独扫 <a …title="关键词…" href="…/VIDA….shtml"> 形式（bre 短标签块）
+        const reBre = /<a[^>]*href=["']https?:\/\/[a-z0-9.-]*cctv\.(?:cn|com)\/[^"']*?\/(VID[AE][A-Za-z0-9]{12,})\.shtml["'][^>]*title=["']([^"']{2,60})["'][^>]*>/gi;
+        while ((m = reBre.exec(html)) !== null) {
+            if (DEAD_HOSTS.some(h => m[0].indexOf(h) >= 0)) continue;
+            const id = m[1];
+            const title = cleanTitle(m[2]);
+            if (title && !hits.some(h => h.id === id)) {
+                hits.push({ id: id, title: title, isAlbum: id.indexOf('VIDA') === 0 });
+            }
         }
         // 去重: 同一个 id 优先取非空/更长标题; 专辑(VIDA)排在单集前
         const byId = {};
