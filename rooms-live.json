@@ -1,32 +1,32 @@
 {
-  "updated": "2026-12-07T23:48:25.395Z",
+  "updated": "2026-12-08T08:47:12.587Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "cctv": {
       "id": "cctv",
-      "roomId": "570574101890863898",
+      "roomId": "570575453902790221",
       "status": 2,
       "title": "央视网",
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6899abd39ecf5f00013d0280.jpg",
       "host": "央视网",
       "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOClc_0I6ZFFN6CvmIF5V-0w=",
-      "flvUrl": "http://live.xhscdn.com/live/570574101890863898.flv",
-      "startTime": 1796612071000,
-      "source": "cached_ssr_verified"
+      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHODQrF-AWZ_xv2VwHPQWabrA=",
+      "flvUrl": "http://live.xhscdn.com/live/570575453902790221.flv",
+      "startTime": 1796693197000,
+      "source": "onebox"
     },
     "kuaikan": {
       "id": "kuaikan",
-      "roomId": "570567114384349514",
+      "roomId": "570575866352295239",
       "status": 2,
       "title": "鲜花舍快看放映厅《武林外传》",
       "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3283grlpp6c705p07r5m7uan5ub7lqs0",
       "host": "快看",
       "homeId": "6407d96c000000001f032ae5",
-      "xsecToken": "AB7LLBfzY58YNWj30R4FbupHCz5ODLGfVHeEqBcHRUuSA1eSuZU5mLJmd8kBlENkKn",
+      "xsecToken": "ABQMBGhAPXmQuAjHHbfdqMLSCMipsaQasYvWpaT7AcGW0Wd9AthR_5b35W9vW-Mn5Q",
       "flvUrl": "",
       "startTime": 0,
-      "source": "cached_ssr_verified"
+      "source": "search_notes_live_v2"
     },
     "xhw": {
       "id": "xhw",
@@ -39,7 +39,33 @@
       "xsecToken": "AB9iIbk2P_gsvabRBlzP-5iotd2t5OQP7iS1Zjfpe-4fqUgUD3244eFhd-a-l2MXzh",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
+    },
+    "ysp": {
+      "id": "ysp",
+      "roomId": "570575507553065394",
+      "status": 2,
+      "title": "央视频",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
+      "host": "央视频",
+      "homeId": "5eac59390000000001006d11",
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04hV_rVZf1em7HZEHJenWAHQ=",
+      "flvUrl": "http://live.xhscdn.com/live/570575507553065394.flv",
+      "startTime": 1796695736000,
+      "source": "onebox"
+    },
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570575770690820526",
+      "status": 2,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfpnX3klOpqiG9aq_KUv4sRA=",
+      "flvUrl": "http://live.xhscdn.com/live/570575770690820526.flv",
+      "startTime": 1796711422000,
+      "source": "onebox"
     }
   },
   "errors": []
