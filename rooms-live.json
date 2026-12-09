@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T20:57:37.894Z",
+  "updated": "2026-12-09T05:33:06.783Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -28,17 +28,17 @@
       "startTime": 0,
       "source": "cached_ssr_verified"
     },
-    "ysp": {
-      "id": "ysp",
-      "roomId": "570576159687547963",
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570576883403902171",
       "status": 2,
-      "title": "央视频",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
-      "host": "央视频",
-      "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04gYvvUtvFk-v_knXIyLU9k4=",
-      "flvUrl": "http://live.xhscdn.com/live/570576159687547963.flv",
-      "startTime": 1796734601000,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfm6t4i0aLb0M7qVVAy_tHKw=",
+      "flvUrl": "http://live.xhscdn.com/live/570576883403902171.flv",
+      "startTime": 1796778007000,
       "source": "onebox"
     }
   },
