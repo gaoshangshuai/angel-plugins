@@ -270,11 +270,12 @@ let appConfig = {
         { name: '少儿',     ext: { src: 'sha' },ui:1},
         { name: '动画',     ext: { src: 'dh' },ui:1},
         { name: '走近科学', ext: { src: 'zjkx' },ui:1},
+        { name: '重温经典', ext: { src: 'jd' },ui:1},
         { name: '电视剧',   ext: { src: 'dsj' } },
         { name: '动画片',   ext: { src: 'dhp' } },
         { name: '纪录片',   ext: { src: 'jlp' } },
         { name: '特别节目', ext: { src: 'tbjm' } },
-        { name: '重温经典', ext: { src: 'jd' },ui:1},
+        
     ],
 };
 
