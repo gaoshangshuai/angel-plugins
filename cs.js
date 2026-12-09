@@ -568,7 +568,7 @@ async function getCards(ext) {
             if (isU) ex.u = 1;
             return {
                 vod_id: JSON.stringify(ex),
-                vod_name: (isU ? '[写死] ' : '[' + (d.grp || '经典') + '] ') + nm,
+                vod_name: (isU ? '[经典剧集] ' : '[' + (d.grp || '经典') + '] ') + nm,
                 vod_pic: d.pic || '',
                 vod_remarks: isU ? (d.remark || ('全 ' + eps.length + ' 集'))
                                  : ('全 ' + eps.length + ' 集' + (br === 450 ? ' · 标清' : '')),
@@ -989,7 +989,7 @@ async function search(ext) {
             seen.add(key);
             cards.push({
                 vod_id: JSON.stringify(fullExt),
-                vod_name: '[写死] ' + name,
+                vod_name: '[经典剧集] ' + name,
                 vod_pic: d.pic || '',
                 vod_remarks: d.remark || ('重温经典·全 ' + (d.eps || []).length + ' 集'),
                 vod_pubdate: '',
