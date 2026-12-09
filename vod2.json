@@ -1,10 +1,9 @@
-  "sites": [
-    {
-      "key": "cs",
-      "name": "测试片库",
-      "type": 3,
-      "api": "csp_cs,
-      "ext": "https://ghp.xptvhelper.link/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/refs/heads/main/cs.js"
-    }
-  ]
-}
+"sites": [
+  {
+    "key": "cs",
+    "name": "测试片库",
+    "type": 3,
+    "api": "csp_cs",
+    "ext": "https://ghp.xptvhelper.link/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/refs/heads/main/cs.js"
+  }
+]
