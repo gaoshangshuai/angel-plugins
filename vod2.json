@@ -1,0 +1,11 @@
+
+  "sites": [
+    {
+      "key": "ctv",
+      "name": "CCTV片库",
+      "type": 3,
+      "api": "csp_ctv",
+      "ext": "https://ghp.xptvhelper.link/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/refs/heads/main/cs.js"
+    }
+  ]
+}
