@@ -2,7 +2,7 @@
   "sites": [
     {
       "key": "cs",
-      "name": "cs片库",
+      "name": "央视片库",
       "type": 3,
       "api": "csp_cs",
       "ext": "https://ghp.xptvhelper.link/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/refs/heads/main/cs.js"
