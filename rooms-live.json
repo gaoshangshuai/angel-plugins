@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T09:29:40.706Z",
+  "updated": "2026-12-13T01:31:24.672Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -14,45 +14,6 @@
       "flvUrl": "",
       "startTime": 0,
       "source": "cached_ssr_verified"
-    },
-    "xhw": {
-      "id": "xhw",
-      "roomId": "570579823189892338",
-      "status": 2,
-      "title": "老片回放《少年包青天》",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328kbiqvc2o305opg258ovc42jr6r14g",
-      "host": "新华网",
-      "homeId": "63301151000000002303b082",
-      "xsecToken": "ABnaOfgDiHdBvukBjb-o13Xgsl05QZTs3g6au3W2jRnHsQOun9CWEZ8PgVXCsyqUcc",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "cached_ssr_verified"
-    },
-    "cctv": {
-      "id": "cctv",
-      "roomId": "570577252519906815",
-      "status": 2,
-      "title": "央视网",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6899abd39ecf5f00013d0280.jpg",
-      "host": "央视网",
-      "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABYcJPkJ2faxxBt7wqNfqHOC4Vg69HTyrv1Cwi80-T4UE=",
-      "flvUrl": "http://live.xhscdn.com/live/570577252519906815.flv",
-      "startTime": 1796799830000,
-      "source": "cached_ssr_verified"
-    },
-    "ysp": {
-      "id": "ysp",
-      "roomId": "570581629042832348",
-      "status": 2,
-      "title": "央视频",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
-      "host": "央视频",
-      "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04k13iWzLUDnS_nUd6Vn-nfw=",
-      "flvUrl": "http://live.xhscdn.com/live/570581629042832348.flv",
-      "startTime": 1797060640000,
-      "source": "onebox"
     }
   },
   "errors": []
