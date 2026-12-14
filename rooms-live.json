@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T05:40:10.180Z",
+  "updated": "2026-12-14T23:32:08.820Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -15,31 +15,31 @@
       "startTime": 0,
       "source": "cached_ssr_verified"
     },
-    "ysp": {
-      "id": "ysp",
-      "roomId": "570584215988398562",
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570585429263138802",
       "status": 2,
-      "title": "央视频",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
-      "host": "央视频",
-      "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04sYZJS_RvxeKjN3DR4lF5Hg=",
-      "flvUrl": "http://live.xhscdn.com/live/570584215988398562.flv",
-      "startTime": 1797214879000,
-      "source": "onebox"
+      "title": "央视新闻频道正在直播",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328pbhhie38dg5p3g30namhaat21lf0g",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABfA21I9oUCsSazAaljHdjTs53evcFMN01cE8qhkNQGFks2sPC6n7E1zqxopLIVWT1",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     },
-    "xxqg": {
-      "id": "xxqg",
-      "roomId": "570584241186684585",
+    "xhw": {
+      "id": "xhw",
+      "roomId": "570584505495089916",
       "status": 2,
-      "title": "学习强国",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
-      "host": "学习强国",
-      "homeId": "6790bdb1000000000403718b",
-      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfgUKGmb-yfPssEdv9vEFxE8=",
-      "flvUrl": "http://live.xhscdn.com/live/570584241186684585.flv",
-      "startTime": 1797216313000,
-      "source": "onebox"
+      "title": "甘肃会宁发生5.8级地震 救援正在开展",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328ob3a71j0a05opg258ovc42cbom838",
+      "host": "新华网",
+      "homeId": "63301151000000002303b082",
+      "xsecToken": "ABGeDz1Ryf3KDtHqL_8lUQGchhSNb_hZnkAVsBSOr0JE-I9LmQpiE5c717muuPljC4",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     }
   },
   "errors": []
