@@ -741,6 +741,29 @@ async function getTracks(ext) {
         return JSON.stringify({ list: [{ title: nm + ' (' + tracks.length + '集)', tracks: tracks }] });
     }
 
+    // 搜索 ifsearch 单集卡片：ext.vd = VIDE 页面 URL，ext.g 可能为空（老剧图片无 guid）。
+    // 有 g 直接拼流；无 g 则从 VIDE 页面 var guid="..." 提取后拼流。
+    if (e.src === 'vide') {
+        let guid = String(e.g || e.guid || '').trim();
+        const vd = String(e.vd || '').trim();
+        if (!/^[0-9a-f]{32}$/i.test(guid) && vd) {
+            try {
+                const html = await fetchText(vd, UA_MEDIA);
+                const gm = html.match(/guid\s*=\s*["']([0-9a-f]{32})["']/i);
+                if (gm) guid = gm[1];
+            } catch (err) { /* ignore */ }
+        }
+        const nm = e.name || '播放';
+        if (!/^[0-9a-f]{32}$/i.test(guid)) {
+            return JSON.stringify({ list: [{ title: nm + '（取流失败）', tracks: [] }] });
+        }
+        const u = buildM3u8(guid);
+        return JSON.stringify({ list: [{
+            title: nm,
+            tracks: [{ name: nm, url: u, ext: { guid: guid, name: nm, url: u, src: 'vide' } }]
+        }] });
+    }
+
     // 栏目 tab：抓栏目官网提 TOPC → 取往期视频（mode0 新 + mode1 老）→ 按年份分组
     if (e.lm) {
         const name = e.name || '栏目';
@@ -866,7 +889,15 @@ async function getPlayinfo(ext) {
     try { e = typeof ext === 'string' ? JSON.parse(ext) : (ext || {}); } catch (err) { e = { url: ext || '' }; }
     if (e.ext && typeof e.ext === 'object' && !e.guid) e.guid = e.ext.guid;
 
-    const guid = e.guid || e.g || '';
+    let guid = e.guid || e.g || '';
+    // 搜索 ifsearch 单集卡片可能只带 VIDE 页面(vd)而未带 guid：按需从页面提取
+    if (!/^[0-9a-f]{32}$/i.test(guid) && e.src === 'vide' && e.vd) {
+        try {
+            const html = await fetchText(e.vd, UA_MEDIA);
+            const gm = html.match(/guid\s*=\s*["']([0-9a-f]{32})["']/i);
+            if (gm) guid = gm[1];
+        } catch (err) { /* ignore */ }
+    }
     const headers = {
         'User-Agent': UA_MEDIA,
         'Referer': REFERER,
@@ -914,6 +945,90 @@ async function getPlayinfo(ext) {
 
     const fallback = candidates[0] || '';
     return JSON.stringify({ urls: fallback ? [fallback] : [], headers: headers });
+}
+
+// ── 搜索辅助：解析官网搜索页的动态播放列表 js ───────────────────────────
+// 官网(search.cctv.com)结果页除静态 VIDA/VIDE 链接外，还会引用形如
+//   https://r.img.cctvpic.com/so/cctv/list/7/p32652.js
+// 的数据文件，内容是 playlistArray['p32652']=eval('({"video":[{detailsid,title,targetpage}...]})');
+// detailsid 就是 32 位 guid，可直接拼明文流。这里把它解析成卡片。
+// 注意：新闻联播这类栏目的 js 里 video 为空（只有 date 索引），那种靠 lanmu1 栏目卡片兜底。
+async function parseDynPlaylist(jsUrl, kw, push, seen) {
+    let added = 0;
+    try {
+        const txt = await fetchText(jsUrl, UA);
+        const re = /playlistArray\['[^']+'\]\s*=\s*eval\('([\s\S]*?)'\);/g;
+        let m;
+        while ((m = re.exec(txt)) !== null) {
+            let inner = m[1].trim();
+            if (inner.charAt(0) === '(' && inner.charAt(inner.length - 1) === ')') inner = inner.slice(1, -1);
+            inner = inner.replace(/\\'/g, "'");
+            let obj;
+            try { obj = JSON.parse(inner); } catch (e) { continue; }
+            const vids = (obj && obj.video) || [];
+            for (const v of vids) {
+                const guid = String(v.detailsid || '').trim();
+                if (!/^[0-9a-f]{32}$/i.test(guid) || seen.has(guid)) continue;
+                let title = String(v.title || '');
+                try { title = decodeURIComponent(title); } catch (e) { /* keep raw */ }
+                title = String(title || '').replace(/<[^>]*>/g, '').trim();
+                if (!title) continue;
+                // 优先取 targetpage 里的 VIDE id（单集直达），否则用 guid
+                let id = guid;
+                const tp = String(v.targetpage || '');
+                const vm = tp.match(/(VID[AE][A-Za-z0-9]{12,})\.shtml/i);
+                if (vm) id = vm[1];
+                const remark = (kw && (title.indexOf(kw) >= 0 || kw.indexOf(title) >= 0)) ? '' : '相关·';
+                push(title, id, '', remark || '单集');
+                added++;
+                if (added >= 30) return added;
+            }
+        }
+    } catch (e) { /* ignore */ }
+    return added;
+}
+
+// ── 搜索辅助：官网搜索真接口 ifsearch.php（JSON，返回全部结果） ─────────
+// search.cctv.cn 的静态 search.php 对非浏览器返回「抱歉」骨架页，真正结果由
+// 前端 AJAX 调 ifsearch.php 拿到。该接口无需鉴权、无签名，直接翻页取 JSON：
+//   GET https://search.cctv.cn/ifsearch.php?page=<p>&qtext=<kw>&sort=relevance
+//       &pageSize=20&type=video&vtime=-1&datepid=1&channel=
+//   -> { total, totalpage, list:[{ all_title, urllink, imglink, durations, channel }] }
+// 单集 urllink 是 VIDE 页面；播放所需 32 位 guid 需从该页 var guid="..." 提取
+// （放在 getTracks 按需做，避免搜索时抓几十个页面）。图 imglink 老剧无 guid。
+async function parseIfSearch(kw, page, push, seen) {
+    const IF_BASE = 'https://search.cctv.cn/ifsearch.php';
+    const clean = (s) => String(s || '').replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, '').trim();
+    const isEp = (t) => /^地下交通站\s*第\d+集$/.test(t); // 严格正片：标题恰为「地下交通站 第N集」
+    let added = 0;
+    for (let p = 1; p <= 4; p++) {
+        const url = IF_BASE + '?page=' + p + '&qtext=' + encodeURIComponent(kw) +
+            '&sort=relevance&pageSize=20&type=video&vtime=-1&datepid=1&channel=';
+        let j = {};
+        try { j = await fetchJson(url); } catch (e) { break; }
+        const list = j.list || [];
+        if (!list.length) break;
+        for (const v of list) {
+            const title = clean(v.all_title);
+            const link = String(v.urllink || '');
+            const vm = link.match(/(VID[AE][A-Za-z0-9]{12,})\.shtml/i);
+            if (!title || !vm) continue;
+            const id = vm[1];
+            if (seen.has(id)) continue;
+            // 从图片直接取 guid（fmspic 格式），老剧 qgds 取不到则留空由 getTracks 补
+            let g = '';
+            const gm = String(v.imglink || '').match(/\/([a-f0-9]{32})[-_.]/i);
+            if (gm) g = gm[1];
+            const ext = { id: id, name: title, src: 'vide', g: g, vd: link };
+            const remark = isEp(title) ? ('单集·' + Math.round((parseInt(v.durations, 10) || 0) / 60) + '分钟')
+                                       : (v.channel || '相关');
+            push(title, id, v.imglink || '', remark, ext);
+            added++;
+        }
+        if (p >= (parseInt(j.totalpage, 10) || 0)) break;
+        if (added >= 60) break;
+    }
+    return added;
 }
 
 // ── 搜索（片库接口无 keyword，退化为本地筛选 + 搜索页解析） ────────────
@@ -1045,6 +1160,42 @@ async function search(ext) {
         // 搜索页是服务端渲染, VIDA(专辑)/VIDE(单集) 混用, 标题可能包 <font> 标签,
         // 且域名 tv.cctv.cn / tv.cctv.com / http(s) 都出现。用宽松的 lanmu1/href 双通道解析。
         const hits = [];
+
+        // 2a) 栏目直达：官网搜「新闻联播/焦点访谈/动物世界」这类常播栏目时，
+        //     返回的是栏目页链接 lammu1=".../lm/xxx/index.shtml"（不是专辑 VIDA），
+        //     旧版正则只认 VIDA/VIDE 结尾，导致这类搜索全漏。这里单独解析成栏目卡片，
+        //     点开后复用 getTracks 的 e.lm 分支抓该栏目全部往期（按年份分组）。
+        const lmSeen = {};
+        // 每个栏目结果块以 lanmu1=".../lm/xxx/index.shtml" 开头，标题在随后一段里的
+        // <font>新闻联播</font> 或 title="新闻联播"。块之间用下一个 lanmu1 或 </li> 分隔。
+        const reLm = /lanmu1=["'](https?:\/\/[a-z0-9.-]*cctv\.(?:cn|com)\/lm\/[a-z0-9]+\/index\.shtml)["']([\s\S]{0,800}?)(?=lanmu1=|<\/li>|$)/gi;
+        let lm;
+        while ((lm = reLm.exec(html)) !== null) {
+            const website = lm[1];
+            if (lmSeen[website]) continue;
+            // 标题取块里的 <font>新闻联播</font> 或 title="新闻联播"
+            let nm = '';
+            const fm = lm[2].match(/<font[^>]*>([^<]{2,30})<\/font>/i) ||
+                       lm[2].match(/title=["']([^"']{2,30})["']/i);
+            if (fm) nm = fm[1].replace(/&[^;]+;/g, '').trim();
+            // 过滤导航垃圾：纯英文缩写(如 xwlb)说明没抓到真标题
+            if (/^[a-z0-9]+$/i.test(nm)) nm = '';
+            lmSeen[website] = 1;
+            // 没抓到真标题时用搜索关键词兜底（搜「新闻联播」→栏目名「新闻联播」）
+            if (!nm) nm = kw;
+            const fullExt = { lm: 1, w: website, name: nm, from: 'search' };
+            if (seen.has(website)) continue;
+            seen.add(website);
+            cards.push({
+                vod_id: JSON.stringify(fullExt),
+                vod_name: nm,
+                vod_pic: '',
+                vod_remarks: '栏目·全部往期',
+                vod_pubdate: '',
+                ext: fullExt,
+            });
+        }
+
         const cleanTitle = (s) => String(s || '').replace(/<[^>]*>/g, '')
             .replace(/&[^;]+;/g, '')
             .replace(/(查看详情|官网链接|查看详情|更多|play)》?/gi, '').trim();
@@ -1074,6 +1225,20 @@ async function search(ext) {
                 hits.push({ id: id, title: title, isAlbum: id.indexOf('VIDA') === 0 });
             }
         }
+
+        // 2b) 动态播放列表：官网结果页还会引用 r.img.cctvpic.com / r.img.cntv.cn
+        //     下的 pXXXXX.js，里面带该专辑/关键词的全部单集(guid+标题)。静态 HTML 里
+        //     往往只有一条专辑链接，真正「全不全」靠这里补齐。最多取 2 个 js 文件。
+        const dynUrls = [];
+        const reDyn = /(https?:\/\/r\.img\.(?:cctvpic\.com|cntv\.cn)\/[^"'\s]*?\/p\d+\.js)/gi;
+        let dm;
+        while ((dm = reDyn.exec(html)) !== null) {
+            if (dynUrls.indexOf(dm[1]) < 0) dynUrls.push(dm[1]);
+        }
+        for (let di = 0; di < Math.min(dynUrls.length, 2); di++) {
+            await parseDynPlaylist(dynUrls[di], kw, push, seen);
+        }
+
         // 去重: 同一个 id 优先取非空/更长标题; 专辑(VIDA)排在单集前
         const byId = {};
         hits.forEach(h => {
@@ -1101,6 +1266,13 @@ async function search(ext) {
             push(title, id, '', remark);
             n++;
         });
+    } catch (err) { /* ignore */ }
+
+    // 3) 官网搜索真接口 ifsearch.php（静态 search.php 对非浏览器只返回「抱歉」骨架，
+    //    上面第 2 步常拿不到东西；这一步补齐官网实际展示的全部结果，含单集/相关节目）。
+    //    放在最后，作为兜底补充；已通过 id 去重，不会重复。
+    try {
+        await parseIfSearch(kw, page, push, seen);
     } catch (err) { /* ignore */ }
 
     return JSON.stringify({ list: cards });
