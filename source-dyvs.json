@@ -1,0 +1,38 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-15T09:50:59.271107Z",
+  "sourceName": "抖音放映厅（自建 VOD 插件）",
+  "plugins": [
+    {
+      "pluginId": "douyin-vs",
+      "version": "1.0.0",
+      "platform": "douyin-vs",
+      "platformName": "抖音放映厅",
+      "platformDescription": "抖音放映厅原生点播插件。放映厅是长视频点播（短剧 / 电影 / 综艺 / 纪录片），不是直播，因此走宿主 VodProtocol 原生点播通道（getVodWorks / getVodDetail / getVodPlayback），支持选集与 5 档清晰度切换。协议逆向取证：片库接口 /aweme/v1/web/lvideo/theater/feed 强制 a_bogus 浏览器签名，纯 HTTP 重放返回 blocked，故由 GitHub Actions 真实 Chrome 每 10 分钟抓取 5 个分类写入静态 vs-library.json；每条影片的播放地址是服务端下发的 play_auth_token（AWS SigV4 预签名），在 App 端以纯 HTTP GET 重放 vod.bytedanceapi.com 即可拿到 360p~1080p+HDR 的 MP4 直链，实测 HTTP 206、无付费墙、零 Cookie 零签名。",
+      "zipURL": "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/douyin-vs-1.0.0.zip",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/douyin-vs-1.0.0.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/douyin-vs-1.0.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/douyin-vs-1.0.0.zip"
+      ],
+      "sha256": "8da47aa5429e25146a595f33fca07d654d9abb38ccb77379a16ef6668bb91d4a",
+      "changelog": [
+        "1.0.0：首个版本。取证确认 douyin.com/vs 是长视频点播（aweme_type=128、pay_info=null 无付费墙），宿主 LiveCodeType 仅支持 flv/m3u8 不支持直接 mp4，但 VodProtocol schema=1 的 getVodPlayback 以 isLive=false + 任意 http(s) 媒体 URL 支持 MP4 点播。实现 getVodWorks / getVodDetail / getVodPlayback 三函数并声明 hostBehavior.contentKind=vod；片库由 GitHub Actions 真实 Chrome 绕过 a_bogus 签名抓取，播放凭证在 App 端纯 HTTP 重放换取，插件零 Cookie 零签名。"
+      ],
+      "auth": {
+        "required": false,
+        "credentialKinds": [],
+        "supportsStatusCheck": false,
+        "supportsValidation": false
+      },
+      "hostBehavior": {
+        "contentKind": "vod",
+        "vodSchema": 1,
+        "orientation": "landscape",
+        "favoriteIdentityKey": "roomId",
+        "externalRoomURLTemplate": "https://www.douyin.com/video/{roomId}",
+        "themeColor": "#161823"
+      }
+    }
+  ]
+}
