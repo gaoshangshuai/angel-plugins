@@ -1,0 +1,46 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-15T04:53:40.186420Z",
+  "sourceName": "斗鱼+虎牙（精选自建源）",
+  "plugins": [
+    {
+      "pluginId": "huya",
+      "version": "2.3.1",
+      "sha256": "e68be968e28484f2544083e4d7bd8ff8d087eaa60c0d2c6e2b1ba43766f03050",
+      "zipURLs": [
+        "https://ghfast.top/https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/huya-2.3.1.zip",
+        "https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/huya-2.3.1.zip"
+      ],
+      "platform": "huya",
+      "platformName": "虎牙直播",
+      "platformDescription": "虎牙直播（自建插件 v2：网页端全部画质档位 + WUP 实时 CDN Token FLV 备选 + 实时弹幕）",
+      "auth": {
+        "required": false
+      },
+      "changelog": [
+        "2.3.1：修复弹幕按固定周期断开（iOS「协议错误」）：除 iCmdType=20 空心跳外，同时发送 onlineui.OnUserHeartBeat 在线心跳（WupReq，带房间 tid/sid/主播 uid），进房即发一次，之后每 25 秒一次"
+      ]
+    },
+    {
+      "pluginId": "douyu",
+      "version": "2.0.0",
+      "sha256": "1707e0113abba149b9de99b5f2c757feb9b6f945fa460e19ef792a482c3c9961",
+      "zipURLs": [
+        "https://ghfast.top/https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/douyu-2.0.0.zip",
+        "https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/douyu-2.0.0.zip"
+      ],
+      "platform": "douyu",
+      "platformName": "斗鱼直播",
+      "platformDescription": "斗鱼直播（自建插件 v2；扫码登录后解锁原画 1080P60/2K，多 CDN 线路，过期地址自动重签）",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ]
+      },
+      "changelog": [
+        "2.1.0：补齐更高画质：App 端 profileRoom 最高只下发蓝光 8M，现在额外读取网页端 vMultiStreamInfo（2K / 蓝光 20M 等，跳过 HDR），每路逐档用宿主 Host.http.probe 探测，确认真能拉到 FLV 才加入清晰度列表（HEVC 档先试 codec=265 再试 264），最高档排在最前"
+      ]
+    }
+  ]
+}
