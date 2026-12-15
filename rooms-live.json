@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T23:32:08.820Z",
+  "updated": "2026-12-15T17:03:07.452Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -15,31 +15,18 @@
       "startTime": 0,
       "source": "cached_ssr_verified"
     },
-    "cctv": {
-      "id": "cctv",
-      "roomId": "570585429263138802",
+    "ysp": {
+      "id": "ysp",
+      "roomId": "570586292704810791",
       "status": 2,
-      "title": "央视新闻频道正在直播",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328pbhhie38dg5p3g30namhaat21lf0g",
-      "host": "央视网",
-      "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABfA21I9oUCsSazAaljHdjTs53evcFMN01cE8qhkNQGFks2sPC6n7E1zqxopLIVWT1",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
-    },
-    "xhw": {
-      "id": "xhw",
-      "roomId": "570584505495089916",
-      "status": 2,
-      "title": "甘肃会宁发生5.8级地震 救援正在开展",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328ob3a71j0a05opg258ovc42cbom838",
-      "host": "新华网",
-      "homeId": "63301151000000002303b082",
-      "xsecToken": "ABGeDz1Ryf3KDtHqL_8lUQGchhSNb_hZnkAVsBSOr0JE-I9LmQpiE5c717muuPljC4",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
+      "title": "央视频",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
+      "host": "央视频",
+      "homeId": "5eac59390000000001006d11",
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04hyVPaGP4pTrSx-9NSzbaT0=",
+      "flvUrl": "http://live.xhscdn.com/live/570586292704810791.flv",
+      "startTime": 1797338897000,
+      "source": "onebox"
     }
   },
   "errors": []
