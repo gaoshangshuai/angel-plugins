@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T17:03:07.452Z",
+  "updated": "2026-12-16T08:02:06.732Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -15,18 +15,31 @@
       "startTime": 0,
       "source": "cached_ssr_verified"
     },
-    "ysp": {
-      "id": "ysp",
-      "roomId": "570586292704810791",
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570586885428007362",
       "status": 2,
-      "title": "央视频",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
-      "host": "央视频",
-      "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04hyVPaGP4pTrSx-9NSzbaT0=",
-      "flvUrl": "http://live.xhscdn.com/live/570586292704810791.flv",
-      "startTime": 1797338897000,
-      "source": "onebox"
+      "title": "央视新闻频道正在直播",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328pbhhie38dg5p3g30namhaat21lf0g",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABFlXb4c_kidwJsy7DcI03L0aqzZtKSbnJrXkmTolkknYOU6mXIe6I7NYQJ-hLBNVt",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
+    },
+    "xhw": {
+      "id": "xhw",
+      "roomId": "570587386711187526",
+      "status": 2,
+      "title": "会宁5.8级地震｜严寒之中，保障不停歇",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g050328r35dgr3k6g5opg258ovc42esin48g",
+      "host": "新华网",
+      "homeId": "63301151000000002303b082",
+      "xsecToken": "ABCBT6KCeV5dyVfkCkdv4cwqzjACREQvVTX49YrS3iJMCFytpBTyhPDSkN0Z41g2FS",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     }
   },
   "errors": []
