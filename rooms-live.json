@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T00:50:50.846Z",
+  "updated": "2026-12-17T07:00:27.380Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -52,7 +52,20 @@
       "xsecToken": "ABmYHMvlNfrTxVkWBNv2-w4poiESkOYTsmgTmooMTLcAae25r9UyW-4ip6yQ1LJ1Kv",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
+    },
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570588734428850320",
+      "status": 2,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfpNA-5Kl9KRzAtb7gNNN_cQ=",
+      "flvUrl": "http://live.xhscdn.com/live/570588734428850320.flv",
+      "startTime": 1797484202000,
+      "source": "onebox"
     }
   },
   "errors": []
