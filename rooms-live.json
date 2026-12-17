@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T18:54:38.762Z",
+  "updated": "2026-12-17T00:50:50.846Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -26,7 +26,7 @@
       "xsecToken": "ABMopXk-32T5n0v9heqeJSgNfpYlHq4FU35k0wLigp8ojbLUYXsS3Sr1xnE3qdo-93",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
     },
     "ysp": {
       "id": "ysp",
@@ -39,7 +39,20 @@
       "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04nZH2TRXTJ02cL3qE7dStnI=",
       "flvUrl": "http://live.xhscdn.com/live/570587776498403927.flv",
       "startTime": 1797427057000,
-      "source": "onebox"
+      "source": "cached_ssr_verified"
+    },
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570588331939610373",
+      "status": 2,
+      "title": "央视新闻频道正在直播",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo328pbhhie38dg5p3g30namhaat21lf0g",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABmYHMvlNfrTxVkWBNv2-w4poiESkOYTsmgTmooMTLcAae25r9UyW-4ip6yQ1LJ1Kv",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     }
   },
   "errors": []
