@@ -1,0 +1,22 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-19T05:38:50.000000Z",
+  "sourceName": "央视频（云端中转·全频道）",
+  "plugins": [
+    {
+      "pluginId": "ysp-bridge",
+      "version": "1.0.0",
+      "sha256": "b3b6f1b31f341a61f43d95b9e7c249891ddaa24e21fabdd561658a730015fb95",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/ysp-bridge-1.0.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/ysp-bridge-1.0.0.zip"
+      ],
+      "platform": "ysp-bridge",
+      "platformName": "央视频（云端）",
+      "platformDescription": "央视频 65 频道（央视/卫视/高清国际）。播放地址指向云端 ysp-live 代理服务，由该服务完成央视频签名鉴权与分片中转，可覆盖需要签名头的频道。安装后在账号页「API 访问令牌」填云端服务地址（如 https://xxx.onrender.com），无需自己电脑常开。",
+      "auth": {
+        "required": true
+      }
+    }
+  ]
+}
