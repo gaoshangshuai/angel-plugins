@@ -1,0 +1,73 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-19T02:57:17.095288Z",
+  "sourceName": "一起看定制 + 抖音/B站（4 平台）",
+  "plugins": [
+    {
+      "pluginId": "huya-together",
+      "version": "1.0.0",
+      "sha256": "9b3d6287168de87ba515be1279cc1479d26b13e645be8b304548442d3eaed164",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/huya-together-1.0.0.zip",
+        "https://ghfast.top/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/huya-together-1.0.0.zip"
+      ],
+      "platform": "huya-together",
+      "platformName": "虎牙一起看",
+      "platformDescription": "虎牙直播·一起看（只保留「一起看」频道；播放画质/弹幕沿用虎牙完整实现）",
+      "auth": {
+        "required": false
+      }
+    },
+    {
+      "pluginId": "douyu-together",
+      "version": "1.0.0",
+      "sha256": "a59624eb6e9a4fd2699918ecd48cb1067a1019db073569351782b92b0e529a60",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/douyu-together-1.0.0.zip",
+        "https://ghfast.top/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/douyu-together-1.0.0.zip"
+      ],
+      "platform": "douyu-together",
+      "platformName": "斗鱼一起看",
+      "platformDescription": "斗鱼直播·一起看（只保留「一起看」频道；扫码登录解锁原画沿用斗鱼完整实现）",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ]
+      }
+    },
+    {
+      "pluginId": "douyin",
+      "version": "1.1.0",
+      "sha256": "37aeaf67be3f896f77f1347e40daa605482bad8d8478e9f0d89a0021ff5998e3",
+      "zipURLs": [
+        "https://ghfast.top/https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/douyin-1.1.0.zip",
+        "https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/douyin-1.1.0.zip"
+      ],
+      "platform": "douyin",
+      "platformName": "抖音直播",
+      "platformDescription": "抖音直播（lger 现成插件 v1.1.0，完整分类；搜索需 Cookie）",
+      "auth": {
+        "required": false,
+        "credentialKinds": [
+          "cookie"
+        ]
+      }
+    },
+    {
+      "pluginId": "bilibili",
+      "version": "2.0.0",
+      "sha256": "3d667c61a75337c4908ad8bba7b5492bc2813024238e459ef4f7e9f9c26f2ae6",
+      "zipURLs": [
+        "https://ghfast.top/https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/bilibili-2.0.0.zip",
+        "https://raw.githubusercontent.com/lger5933-gif/angellive-plugins/main/dist/bilibili-2.0.0.zip"
+      ],
+      "platform": "bilibili",
+      "platformName": "哔哩哔哩直播",
+      "platformDescription": "哔哩哔哩直播（lger 现成插件 v2.0.0，完整分类）",
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
