@@ -1,6 +1,6 @@
 {
   "apiVersion": 1,
-  "generatedAt": "2026-12-19T05:17:08.000000Z",
+  "generatedAt": "2026-12-19T05:23:47.000000Z",
   "sourceName": "央视频（央视/卫视，纯插件直连）",
   "plugins": [
     {
@@ -18,7 +18,9 @@
       "auth": {
         "required": false
       },
-      "changelog": "1.0.0：改为纯插件直连版，去掉本地服务依赖。修正 refreshPlayback 返回单个 quality 的契约；新增 Host.http.probe 线路探活与限流兜底。"
+      "changelog": [
+        "1.0.0：改为纯插件直连版，去掉本地服务依赖。修正 refreshPlayback 返回单个 quality 的契约；新增 Host.http.probe 线路探活与限流兜底。"
+      ]
     }
   ]
 }
