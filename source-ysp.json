@@ -1,0 +1,24 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-19T05:17:08.000000Z",
+  "sourceName": "央视频（央视/卫视，纯插件直连）",
+  "plugins": [
+    {
+      "pluginId": "ysp-live",
+      "version": "1.0.0",
+      "sha256": "ead84cd10eb4860312eea1b362fdce00b2cd1d4572141cba1c065b0e1e2f9f06",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/ysp-live-1.0.0.zip",
+        "https://ghfast.top/https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/ysp-live-1.0.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/ysp-live-1.0.0.zip"
+      ],
+      "platform": "ysp-live",
+      "platformName": "央视频",
+      "platformDescription": "央视频央视/卫视/高清国际共 65 频道，纯插件取流，粘贴订阅源安装即用。无需电脑或任何设备常开、无需登录、无需填写令牌。播放地址由插件实时用 TEA cKey 向央视频 bkliveinfo 换取，quality.headers 声明 qqlive UA 与 live.cctv.cn Referer 供宿主播放器应用到 m3u8 及分片请求，签名过期由 refreshPlayback 自动重签。",
+      "auth": {
+        "required": false
+      },
+      "changelog": "1.0.0：改为纯插件直连版，去掉本地服务依赖。修正 refreshPlayback 返回单个 quality 的契约；新增 Host.http.probe 线路探活与限流兜底。"
+    }
+  ]
+}
