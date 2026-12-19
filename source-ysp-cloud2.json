@@ -1,0 +1,22 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-19T06:05:00.000000Z",
+  "sourceName": "央视频（云端中转·免令牌）",
+  "plugins": [
+    {
+      "pluginId": "ysp-cloud",
+      "version": "1.0.0",
+      "sha256": "17dc3d20e33970e1f151e608a97e86676e642e7aeddb431da1943e1dea482081",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/ysp-cloud-1.0.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/ysp-cloud-1.0.0.zip"
+      ],
+      "platform": "ysp-cloud",
+      "platformName": "央视频（云端·免令牌）",
+      "platformDescription": "央视频 65 频道（央视/卫视/高清国际）。播放地址内置云端 ysp-live 中转服务，由该服务完成签名鉴权与分片中转；无需填写 API 访问令牌，不用自己电脑常开。",
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
