@@ -1,0 +1,26 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T01:00:00.000000Z",
+  "sourceName": "YY影视剧轮播（精彩直播）",
+  "plugins": [
+    {
+      "pluginId": "yy-film",
+      "version": "3.0.0",
+      "sha256": "bde3457640443867aa85a8b5cb541ea031ad2723d201a8befb3e7b786653fb64",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film-3.0.0.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film-3.0.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film-3.0.0.zip"
+      ],
+      "platform": "yy",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY精彩直播46个影视剧轮播房（武林外传/狂飙/鹿鼎记/第8号当铺等），免登录 HLS 直链。",
+      "changelog": [
+        "3.0.0：影视剧轮播版，列表换用 nav/other/pnk1，取流沿用免登录老 HLS 接口。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
