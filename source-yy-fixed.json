@@ -1,0 +1,23 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T00:25:00.000000Z",
+  "sourceName": "YY直播（综合·修复版）",
+  "plugins": [
+    {
+      "pluginId": "yy-v2",
+      "version": "2.0.2",
+      "sha256": "520b0b871af78ba89bfae0713edad2560a2eb35be60655ac50a6fc49602e6554",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-fixed-2.0.2.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-fixed-2.0.2.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-fixed-2.0.2.zip"
+      ],
+      "platform": "yy",
+      "platformName": "YY直播",
+      "platformDescription": "YY直播综合频道，纯插件直连、零服务器、免令牌。实测 40/40 出流。修复 Invalid manifest。",
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
