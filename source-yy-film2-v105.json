@@ -1,0 +1,31 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T05:54:23.000000Z",
+  "sourceName": "YY影视剧轮播（官方接口·综合·精彩直播/一起看）",
+  "plugins": [
+    {
+      "pluginId": "yy-film2",
+      "version": "1.0.5",
+      "sha256": "3486adce7c1b474c84ec4becddd2ffc8875a6d66cc45dc4336c5f002e0e72b11",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.5.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.5.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film2-1.0.5.zip"
+      ],
+      "platform": "yy-film2",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY 官方综合频道影视剧轮播：列表直取官方 rubiks-idx.yy.com/nav/other/pnk1（精彩直播 46 房）与 /nav/other/YQK（一起看 40 房），剧名/封面/热度/token 均为官方字段；播放只返回短 302 签发入口，由播放器自己跟随重定向到 ks/tx-flv-web.yy.com 官方 CDN 签名 FLV，零预取、零阻塞，3 条线路全部指向该房间自己的 sid，不会串到其它直播间。免登录。",
+      "changelog": [
+        "1.0.5：修复 KSPlayer 报 avformat can't open input / Immediate exit requested（Code=-1414092869 = FFmpeg AVERROR_EXIT，打开输入被中断）。1.0.4 把 451 字符长签名直链直接交给播放器，且 getPlayback 预取时会跟随 302 拉无限 FLV 流最多阻塞 20s；另实测签发入口偶发返回「302 无 Location」。本版 getPlayback/refreshPlayback 零预取，只返回 38~55 字符的短 302 入口，由播放器跟随重定向到官方 CDN；3 条带不同 query 的强制重签线路规避偶发抖动。ffmpeg 实测主/备线路均解出影视剧画面（武林外传、地下交通站、狂飙）。",
+        "1.0.4：改用官方数据源（列表 pnk1/YQK），但把官方 CDN 长直链直接交给播放器导致 KSPlayer 打开失败，已由 1.0.5 修正。",
+        "1.0.3：删除会串到真人主播间的 closeby 保底线路，改用每日更新的 YY 轮播 M3U 频道池（已由 1.0.4 换成官方接口）。",
+        "1.0.2：新增 rubiks-idx closeby 签名 FLV 保底线路（已废除：会串到真人主播间）。",
+        "1.0.1：修复取流，改用 mobile HLS 正确请求头与码率。",
+        "1.0.0：综合→精彩直播/一起看 影视剧轮播分类结构。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
