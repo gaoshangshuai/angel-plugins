@@ -1,0 +1,28 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T11:35:00.000000Z",
+  "sourceName": "YY影视剧轮播（综合·精彩直播/一起看）",
+  "plugins": [
+    {
+      "pluginId": "yy-film2",
+      "version": "1.0.2",
+      "sha256": "f60bf88dd9da776883476cbfe91eec026bf3aeac52f921aa1391f885b41daf01",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.2.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.2.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film2-1.0.2.zip"
+      ],
+      "platform": "yy-film2",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY综合频道影视剧轮播：精彩直播(pnk1)+一起看(YQK)。HLS + stream-manager + rubiks-idx 签名 FLV 保底线路三通道取流，免登录零服务器。",
+      "changelog": [
+        "1.0.2：修复播放——YY 对 HLS/stream-manager 做软风控（hls:404 / 403 ErrAuthNotPass），新增 rubiks-idx closeby 内联签名 FLV 保底线路（分页取多房间、影视剧标题优先），主通道失败时自动补齐可播画质，不再报「该房间未返回可用直播流」；HLS 解析兼容转义斜杠与协议相对地址，requestContext 附通道诊断。",
+        "1.0.1：修复取流，改用 mobile HLS 正确请求头与码率。",
+        "1.0.0：综合→精彩直播/一起看 影视剧轮播分类结构。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
