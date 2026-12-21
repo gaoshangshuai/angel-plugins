@@ -1,0 +1,26 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T10:50:00.000000Z",
+  "sourceName": "YY影视剧轮播（综合·精彩直播/一起看）",
+  "plugins": [
+    {
+      "pluginId": "yy-film2",
+      "version": "1.0.1",
+      "sha256": "f4313ee764be03c74c82d3f282f5b66889ceeffe980a13a08191278b0d98b1ec",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.1.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.1.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film2-1.0.1.zip"
+      ],
+      "platform": "yy-film2",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY综合频道影视剧轮播：精彩直播(pnk1)+一起看(YQK)。mobile HLS 主通道 + stream-manager FLV 兜底，免登录零服务器。",
+      "changelog": [
+        "1.0.1：修复取流，改用 mobile HLS 正确请求头与码率，实测返回可播 m3u8 分片。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
