@@ -1,0 +1,23 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T00:31:00.000000Z",
+  "sourceName": "YY直播（综合·修复版）",
+  "plugins": [
+    {
+      "pluginId": "yy-v2",
+      "version": "2.0.3",
+      "sha256": "cf366dba4251e7a4b8ad02f1bac855f1d181ae02d64c122c5208660904ed6170",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-fixed-2.0.3.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-fixed-2.0.3.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-fixed-2.0.3.zip"
+      ],
+      "platform": "yy",
+      "platformName": "YY直播",
+      "platformDescription": "YY直播综合频道，纯插件直连、零服务器、免令牌。实测 40/40 出流。修复分类列表解码。",
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
