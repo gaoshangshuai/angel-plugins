@@ -1,0 +1,29 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T03:54:04.000000Z",
+  "sourceName": "YY影视剧轮播（综合·精彩直播/一起看）",
+  "plugins": [
+    {
+      "pluginId": "yy-film2",
+      "version": "1.0.3",
+      "sha256": "e96a57293c78419f0dd3441ef725ac585410c83451067b7669635a9de3894a28",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.3.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.3.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film2-1.0.3.zip"
+      ],
+      "platform": "yy-film2",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY综合频道影视剧轮播：精彩直播 / 一起看 均为影视剧轮播频道。每房间的全部线路都指向该房间自己的 sid，由轮播代理实时签发签名 FLV 直链，不会串到其它直播间。免登录、零自建服务器。",
+      "changelog": [
+        "1.0.3：彻底修复播放内容——删除会串到真人主播间的 closeby 保底线路；改以每日更新的 YY 影视剧轮播 M3U 为频道池（多镜像冗余），每个房间的全部线路都指向该房间自己的 sid（同一部影视剧），由轮播代理实时签发该 sid 的 FLV 直链。实测 1355652820(武林外传)、1382749900(三国演义)、1382735572 各自解码出不同影视剧画面。",
+        "1.0.2：新增 rubiks-idx closeby 签名 FLV 保底线路（已废除：会串到真人主播间）。",
+        "1.0.1：修复取流，改用 mobile HLS 正确请求头与码率。",
+        "1.0.0：综合→精彩直播/一起看 影视剧轮播分类结构。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
