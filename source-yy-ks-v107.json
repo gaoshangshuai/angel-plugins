@@ -1,0 +1,50 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T08:14:16.000000Z",
+  "sourceName": "YY影视剧轮播 + 快手媒体（官方接口）",
+  "plugins": [
+    {
+      "pluginId": "yy-film2",
+      "version": "1.0.6",
+      "sha256": "d5f8d200be027ac2e4b6f95b844090d275cc3e157feb1bc6a593d1c925304044",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.6.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.6.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film2-1.0.6.zip"
+      ],
+      "platform": "yy-film2",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY 官方综合频道影视剧轮播：列表取官方 rubiks-idx pnk1/YQK，并并入每日更新的 YY 轮播 M3U 池（合计 545 房），仍是「综合 → 精彩直播 / 一起看」两个影视剧 tab；播放只返回短 302 签发入口，由播放器跟随重定向到 ks/tx-flv-web.yy.com 官方 CDN，零阻塞，另提供预签命中的「官方直连」快线。免登录。",
+      "changelog": [
+        "1.0.6：按 wbt5/real-url、cv-cat/KuaiShou-Spider 的取证思路复核优化。慢：量化确认签发入口 TTFB≈1.35s（官方 nav 0.12s / 官方 CDN 0.13s），其余签发实例全部 502/超时/不出 302，纯官方二次取流在本出口 433 且流名不可构造，插件层无法根治；改为浏览列表时后台预签首屏房间（3s 超时、不重试、不阻塞），命中追加 qn 最低的「官方直连」快线，默认线路仍为已验证可播的短 302 入口。不全：并入每日更新的 YY 轮播 M3U 池，按 sid 去重后对半切进两个 tab，房间数 86 → 545。",
+        "1.0.5：修复 KSPlayer avformat can't open input（AVERROR_EXIT），zero-prefetch + 短 302 入口。",
+        "1.0.4：改用官方 pnk1/YQK 数据源（长直链直给播放器导致失败，已由 1.0.5 修正）。",
+        "1.0.3：删除会串到真人主播间的 closeby 保底线路。",
+        "1.0.0：综合→精彩直播/一起看 影视剧轮播分类结构。"
+      ],
+      "auth": {
+        "required": false
+      }
+    },
+    {
+      "pluginId": "ks-live",
+      "version": "1.1.0",
+      "sha256": "508028ea492ea04eeecc07764c6ede06c7ab18fafc62f3da254557686450025c",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/ks-live-1.1.0.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/ks-live-1.1.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/ks-live-1.1.0.zip"
+      ],
+      "platform": "ks-live",
+      "platformName": "快手媒体",
+      "platformDescription": "快手官方「媒体」tab（分类树：综合 → 媒体，id=1000021）。列表取官方 /live_api/non-gameboard/list?gameId=1000021，约 49 个在播房间，内联多码率官方签名 FLV 直链（tx/ws-origin.pull.yximgs.com）；插件只有「媒体直播」一个 tab 直接作为内容，已删除全部游戏/热推分类。免登录、零签名、零第三方中转。实测直链 HTTP 200 video/x-flv，ffmpeg 解码出 CCTV-1《今日说法》、央视新闻、重庆卫视男篮等画面。",
+      "changelog": [
+        "1.1.0：按需求收敛为「只要媒体 tab」。取证 /live_api/category/config、/live_api/category/tag、/live_api/category/data 得到官方「综合 → 媒体」标签 id=1000021；数据源由游戏首页 /live_api/home/list 换成 /live_api/non-gameboard/list?gameId=1000021，删除热推/端游/手游/主机与网游竞技等全部游戏分类，只保留「媒体直播」一个 tab。新增主播 principalId 反查、v.kuaishou.com 分享短链识别、主播名/标题/房间号搜索。",
+        "1.0.0：依据 wbt5/real-url 与 cv-cat/KuaiShou-Spider 做官方 home/list 直播插件，后续确认属于游戏/热推而非媒体 tab。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
