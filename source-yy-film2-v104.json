@@ -1,0 +1,30 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T05:29:09.000000Z",
+  "sourceName": "YY影视剧轮播（官方接口·综合·精彩直播/一起看）",
+  "plugins": [
+    {
+      "pluginId": "yy-film2",
+      "version": "1.0.4",
+      "sha256": "fe8b890d3f7d2dcf32351ce28d4c45b9ad81db555bcfdace19a0f995005df28d",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.4.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film2-1.0.4.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film2-1.0.4.zip"
+      ],
+      "platform": "yy-film2",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY 官方综合频道影视剧轮播：列表直取官方 rubiks-idx.yy.com/nav/other/pnk1（精彩直播）与 /nav/other/YQK（一起看），剧名/封面/热度/token 均为官方字段；播放优先返回官方 ks-flv-web.yy.com 签名 FLV 直链，并保留自动重签与备用签发线路，所有线路均指向该房间自己的 sid，不会串到其它直播间。免登录。",
+      "changelog": [
+        "1.0.4：改用官方数据源——列表直接取 YY 官方 rubiks-idx.yy.com/nav/other/pnk1（精彩直播，优质主播+其他热播，46 房）与 /nav/other/YQK（一起看，40 房），剧名/封面/热度/token 全部为官方字段；播放优先返回官方 ks-flv-web.yy.com 签名 FLV 直链（与官方播放器最终拉流地址同构），另备自动重签入口与两条备用签发线路，全部拼同一 sid。已核实 wss://h5-sinchl.yy.com/websocket 为官方私有二进制 IM 长连接（udbAppSign=a8d7eef2），插件宿主无 WebSocket 能力，官方 HTTP stream-manager 返回 403 ErrAuthNotPass，故签名需经签发入口实时生成。实测 1355652820(武林外传)、1382736795、1354936131(狂飙) 各自解码出不同影视剧画面。",
+        "1.0.3：删除会串到真人主播间的 closeby 保底线路，改用每日更新的 YY 轮播 M3U 频道池（已由 1.0.4 换成官方接口）。",
+        "1.0.2：新增 rubiks-idx closeby 签名 FLV 保底线路（已废除：会串到真人主播间）。",
+        "1.0.1：修复取流，改用 mobile HLS 正确请求头与码率。",
+        "1.0.0：综合→精彩直播/一起看 影视剧轮播分类结构。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
