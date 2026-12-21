@@ -1,0 +1,26 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T09:35:00.000000Z",
+  "sourceName": "YY影视剧轮播（精彩直播）3.0.1",
+  "plugins": [
+    {
+      "pluginId": "yy-film",
+      "version": "3.0.1",
+      "sha256": "5c0473561495b93a8b833ea22c677e6e3e15cb422f3aa07ac5d31364590685d1",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film-3.0.1.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-film-3.0.1.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-film-3.0.1.zip"
+      ],
+      "platform": "yy-film",
+      "platformName": "YY影视剧轮播",
+      "platformDescription": "YY精彩直播46个影视剧轮播房（武林外传/狂飙/鹿鼎记/第8号当铺等），免登录 HLS 直链。",
+      "changelog": [
+        "3.0.1：修复配置页不显示卡片——liveType 改为独立值 yy-film，避免与内置 YY 直播类型码 11 撞码被合并。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
