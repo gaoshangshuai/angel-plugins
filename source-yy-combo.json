@@ -1,0 +1,26 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-21T10:13:00.000000Z",
+  "sourceName": "YY直播·综合版",
+  "plugins": [
+    {
+      "pluginId": "yy-combo",
+      "version": "1.0.0",
+      "sha256": "0f7e56597fb6f8eb87aef5eecefb8fe96b3b327304d1e155da0080724ce9452c",
+      "zipURLs": [
+        "https://gcore.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-combo-1.0.0.zip",
+        "https://cdn.jsdelivr.net/gh/gaoshangshuai/angel-plugins@main/yy-combo-1.0.0.zip",
+        "https://raw.githubusercontent.com/gaoshangshuai/angel-plugins/main/yy-combo-1.0.0.zip"
+      ],
+      "platform": "yy-combo",
+      "platformName": "YY直播·综合",
+      "platformDescription": "YY综合频道（精彩直播/夜听/一起看），closeby 实时可播房，免登录签名 flv 直连，零服务器。",
+      "changelog": [
+        "1.0.0：综合版，按截图三级结构，房间用 closeby 带 streamInfo 实时可播房。"
+      ],
+      "auth": {
+        "required": false
+      }
+    }
+  ]
+}
