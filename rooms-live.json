@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T15:07:04.711Z",
+  "updated": "2026-12-24T20:38:53.916Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -27,19 +27,6 @@
       "flvUrl": "http://live.xhscdn.com/live/570590352136131712.flv",
       "startTime": 1797580567000,
       "source": "cached_ssr_verified"
-    },
-    "ysp": {
-      "id": "ysp",
-      "roomId": "570599331638298843",
-      "status": 2,
-      "title": "央视频",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
-      "host": "央视频",
-      "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04uJVbnR76MGGfPw0m4LlSWk=",
-      "flvUrl": "http://live.xhscdn.com/live/570599331638298843.flv",
-      "startTime": 1798116071000,
-      "source": "onebox"
     }
   },
   "errors": []
