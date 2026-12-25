@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T00:50:02.515Z",
+  "updated": "2026-12-25T07:15:28.863Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -39,7 +39,7 @@
       "xsecToken": "ABcU0GcPsbtXPdmjEoojFf7bOJLTwnr913sTbrXq6nrIkb6QpuKlprIC3SCa9-D5_U",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
     }
   },
   "errors": []
