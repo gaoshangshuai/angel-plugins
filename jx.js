@@ -1,5 +1,5 @@
 /**
- * 全网链接解析 v20261222e
+ * 全网链接解析 v20261225b
  *
  * 支持平台：腾讯视频 / 哔哩哔哩（含番剧）
  * 架构参考：github.com/88lin/video_vip 的多平台识别 + 多源回退 + 智能标题
@@ -459,10 +459,31 @@ function cleanTitle(t) {
     return String(t || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
         .replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim()
 }
+const CN_DIGITS = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+function cnNum(s) {
+    if (!s) return NaN
+    if (/^\d+$/.test(s)) return parseInt(s, 10)
+    let total = 0, cur = 0
+    for (let i = 0; i < s.length; i++) {
+        const ch = s.charAt(i)
+        if (CN_DIGITS[ch] !== undefined) cur = CN_DIGITS[ch]
+        else if (ch === '十' || ch === '廿') { total += (cur || 1) * 10; cur = 0 }
+        else if (ch === '百') { total += (cur || 1) * 100; cur = 0 }
+        else return NaN
+    }
+    return total + cur
+}
 function numOf(s) {
-    const m = String(s).match(/(\d+)\s*话|(\d+)\s*集|第\s*(\d+)|P(\d+)/i)
-    const n = m && (m[1] || m[2] || m[3] || m[4])
-    return n ? parseInt(n, 10) : 99999
+    const t = String(s || '').replace(/^\s+|\s+$/g, '').replace(/[《》【】()（）]/g, '')
+    const CN = '[0-9零〇一二两三四五六七八九十百廿]+'
+    let m = t.match(new RegExp('第\\s*(' + CN + ')\\s*[集话极回部]'))
+    if (m) { const n = cnNum(m[1]); if (!isNaN(n)) return n }
+    m = t.match(new RegExp('(' + CN + ')\\s*[集话]'))
+    if (m) { const n = cnNum(m[1]); if (!isNaN(n)) return n }
+    m = t.match(new RegExp('第\\s*(' + CN + ')'))
+    if (m) { const n = cnNum(m[1]); if (!isNaN(n)) return n }
+    m = t.match(/\d+/)
+    return m ? parseInt(m[0], 10) : 99999
 }
 const isId = (s) => /^[A-Za-z0-9]+$/.test(String(s || ''))
 
@@ -655,7 +676,19 @@ async function txEpisodes(cid, vid, fallbackName) {
             if (!added && eps.length > 30) break
         }
     }
-    eps.sort((a, b) => numOf(a.name) - numOf(b.name))
+    // 腾讯偶发标题错写（如第29集写成「第2集-神通对决」，夹在第28、30集之间）：
+    // 仅当某项与前后邻居均差 >5 且两个邻居连续时，按邻居均值纠正，不触碰正常番外
+    if (eps.length >= 10) {
+        for (let i = 1; i < eps.length - 1; i++) {
+            const a = numOf(eps[i - 1].name), b = numOf(eps[i].name), c = numOf(eps[i + 1].name)
+            if (a > 90000 || b > 90000 || c > 90000) continue
+            if (Math.abs(b - a) > 5 && Math.abs(b - c) > 5 && Math.abs(a - c) <= 3) {
+                eps[i] = Object.assign({}, eps[i], { _fix: Math.round((a + c) / 2) })
+            }
+        }
+    }
+    const epNum = e => e._fix || numOf(e.name)
+    eps.sort((a, b) => epNum(a) - epNum(b))
     const tracks = eps.map(e => ({ name: e.name,
         ext: { t: 'play', p: 'tx', link: txCoverLink(cid, e.vid), name: e.name } }))
     if (!tracks.length && vid) tracks.push({ name: fallbackName || '正片',
@@ -793,7 +826,7 @@ async function bfqExpandM3u8(master) {
     }
     return out.join('\n')
 }
-async function txResolveBfqOnce(link) {
+async function txResolveBfqOnce(link, route) {
     const entrance = BFQ_BASE + '/?url=' + encodeURIComponent(link)
     const r1 = await $fetch.get(entrance, { headers: { 'User-Agent': UA } })
     const html = String(r1.data || '')
@@ -815,6 +848,8 @@ async function txResolveBfqOnce(link) {
         player_session: sess, request_nonce: nonce,
         _ts: parseInt(ts, 10), _sign: sign
     }
+    // BFQ 播放器支持线路切换（默认 / 4K / 4K2），默认线路降级时可换线路取稳定源
+    if (route) params.route = route
     const aesKey = bfqRandBytes(32), iv = bfqRandBytes(12)
     const keyIv = new Uint8Array(44); keyIv.set(aesKey, 0); keyIv.set(iv, 32)
     const ekey = BFQCRYPTO.rsaOaepEncrypt(pem, keyIv)
@@ -839,20 +874,26 @@ async function txResolveBfqOnce(link) {
         j = safeJson(ds, {})
     }
     if (String(j.code) !== '200' || !j.url || !/^https?:\/\//i.test(j.url)) {
-        const e = new Error('BFQ 未收录或解析失败：' + (j.msg || j.code)); e.kind = 'unsupported'; throw e
+        const e = new Error('BFQ 线路[' + (route || '默认') + ']解析失败：' + (j.msg || j.code)); e.kind = 'route_retry'; throw e
     }
     let m3u8 = j.url.replace(/http:\/\//g, 'https://')
+    // 注：omts.tc.qq.com / defaultts.tc.qq.com 是腾讯官方 H.264 直源（非 HEVC），XPTV 可播；
+    // 4K / 4K2 线路反而常返回 HEVC，故默认线路优先，仅在解析失败时才切线路。
     // 返回 master m3u8 地址本身（XPTV 内核支持 EXT-X-STREAM-INF 跟随相对路径）
     // 若个别版本不支持，可在 bfqExpandM3u8 展开为绝对地址，但那会返回文本内容而非 URL，故默认关闭
     return m3u8
 }
 async function txResolveBfq(link) {
     let last = null
-    for (let i = 0; i < 3; i++) {
-        try { return await txResolveBfqOnce(link) } catch (e) {
-            last = e
-            if (e.kind === 'unsupported' || e.kind === 'structure') break
-            if (i < 2) await new Promise(r => setTimeout(r, 400 * (i + 1)))
+    const routes = ['', '4K', '4K2']
+    for (let ri = 0; ri < routes.length; ri++) {
+        const route = routes[ri]
+        for (let i = 0; i < 3; i++) {
+            try { return await txResolveBfqOnce(link, route) } catch (e) {
+                last = e
+                if (e.kind === 'structure') return Promise.reject(e)
+                if (i < 2) await new Promise(r => setTimeout(r, 250 * (i + 1)))
+            }
         }
     }
     throw last
@@ -1088,29 +1129,45 @@ async function searchTx(text, page) {
         retry: 0, query: text, queryFrom: page > 1 ? 3 : 0, pagenum: page - 1, pageIndex: page - 1,
         featureList: ['DEFAULT_FEFEATURE', 'PC_SHORT_VIDEOS_WATERFALL', 'PC_WANT_EPISODE_V2', 'PC_WANT_EPISODE', 'RECOMMEND_AI_QUERY']
     }
-    try {
-        const url = 'https://pbaccess.video.qq.com/trpc.videosearch.mobile_search.MultiTerminalSearch/MbSearch?vversion_platform=2'
-        const resp = await $fetch.post(url, JSON.stringify(body), {
-            headers: Object.assign({}, PB_HEADERS, { referer: 'https://v.qq.com/x/search/?q=' + encodeURIComponent(text) })
-        })
-        const data = (safeJson(resp.data, {}) || {}).data || {}
-        const seen = {}
-        const push = (it) => {
-            if (!it || !it.doc) return
-            const cid = it.doc.id || ''
-            if (!cid || seen[cid] || cid === 'MainNeed') return
-            const vi = it.videoInfo || {}
-            if (/"text":"\s*(VIP|VIP会员|会员专享)"/.test(JSON.stringify(it))) return
-            const title = cleanTitle(vi.title)
-            if (!title || isNoiseTitle(title)) return
-            seen[cid] = 1
-            cards.push({ vod_id: 'tx_' + cid, vod_name: title, vod_pic: normalizePic(vi.imgUrl || vi.playCover || (vi.coverDoc || {}).imgUrl),
-                vod_remarks: '腾讯', _score: titleScore(title, text),
-                ext: { p: 'tx', cid, vid: vi.videoDoc && vi.videoDoc.vid || '', name: title } })
+    // 腾讯搜索偶发 ret=20607（短时限流），退避重试避免搜出空列表
+    const delays = [700, 1600]
+    for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+            const url = 'https://pbaccess.video.qq.com/trpc.videosearch.mobile_search.MultiTerminalSearch/MbSearch?vversion_platform=2'
+            const resp = await $fetch.post(url, JSON.stringify(body), {
+                headers: Object.assign({}, PB_HEADERS, { referer: 'https://v.qq.com/x/search/?q=' + encodeURIComponent(text) })
+            })
+            const j = safeJson(resp.data, {}) || {}
+            const data = j.data || {}
+            const items = (data.areaBoxList || []).reduce((n, b) => n + ((b.itemList || []).length), 0) +
+                ((data.normalList || {}).itemList || []).length
+            if (!items) {
+                if (attempt < 2) { await new Promise(r => setTimeout(r, delays[attempt])); continue }
+                $print('tx search empty: ret=' + j.ret)
+                break
+            }
+            const seen = {}
+            const push = (it) => {
+                if (!it || !it.doc) return
+                const cid = it.doc.id || ''
+                if (!cid || seen[cid] || cid === 'MainNeed') return
+                const vi = it.videoInfo || {}
+                if (/"text":"\s*(VIP|VIP会员|会员专享)"/.test(JSON.stringify(it))) return
+                const title = cleanTitle(vi.title)
+                if (!title || isNoiseTitle(title)) return
+                seen[cid] = 1
+                cards.push({ vod_id: 'tx_' + cid, vod_name: title, vod_pic: normalizePic(vi.imgUrl || vi.playCover || (vi.coverDoc || {}).imgUrl),
+                    vod_remarks: '腾讯', _score: titleScore(title, text),
+                    ext: { p: 'tx', cid, vid: vi.videoDoc && vi.videoDoc.vid || '', name: title } })
+            }
+            ;(data.areaBoxList || []).forEach(b => (b.itemList || []).forEach(push))
+            ;((data.normalList || {}).itemList || []).forEach(push)
+            break
+        } catch (e) {
+            if (attempt === 2) $print('tx search error: ' + e)
+            if (attempt < 2) await new Promise(r => setTimeout(r, delays[attempt]))
         }
-        ;(data.areaBoxList || []).forEach(b => (b.itemList || []).forEach(push))
-        ;((data.normalList || {}).itemList || []).forEach(push)
-    } catch (e) { $print('tx search error: ' + e) }
+    }
     cards.sort((a, b) => (b._score - a._score))
     return cards.slice(0, 24)
 }
