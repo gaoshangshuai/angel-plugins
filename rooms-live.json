@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T20:28:49.025Z",
+  "updated": "2026-12-26T00:30:23.493Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -14,6 +14,19 @@
       "flvUrl": "",
       "startTime": 0,
       "source": "cached_ssr_verified"
+    },
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570601409866562825",
+      "status": 2,
+      "title": "央视新闻频道正在直播",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3291431kt32805p3g30namhaabu61ftg",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABOPvI-TCpauufHA-7Oozps_uwFUtODM4qE3wJTQQty7DNU0mZKRZrzxNWAyoKogvc",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
     }
   },
   "errors": []
