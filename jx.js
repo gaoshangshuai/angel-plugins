@@ -1,5 +1,5 @@
 /**
- * 全网链接解析 v20261225b
+ * 全网链接解析 v20261225c（仅凡人修仙传增加 937 片库兜底，其余链路同 v20261225b）
  *
  * 支持平台：腾讯视频 / 哔哩哔哩（含番剧）
  * 架构参考：github.com/88lin/video_vip 的多平台识别 + 多源回退 + 智能标题
@@ -899,6 +899,118 @@ async function txResolveBfq(link) {
     throw last
 }
 
+// --------------------- 仅凡人修仙传：937 片库 H.264 兜底 ---------------------
+// 该剧中大量腾讯 vid 未被 BFQ 收录、789 首分片约 80% 超时，PC 端臻享解析按剧名+集数取片库所以每次可播。
+// 这里只为凡人修仙传启用等价的公开片库兜底，其他剧集完全保持原有 BFQ → 789 → 麒麟链路。
+const JX937 = 'https://jx.937937.online'
+function tx937Name(s) { return String(s || '').replace(/^[《\s]+|[》\s]+$/g, '').replace(/\s+/g, '') }
+function tx937Pick(cands, want) {
+    const w = tx937Name(want)
+    if (!w || !Array.isArray(cands)) return null
+    let best = null, bestScore = -1
+    for (let i = 0; i < cands.length; i++) {
+        const c = cands[i]
+        const t = tx937Name(c && c.title)
+        if (!t) continue
+        let sc = 0
+        if (t === w) sc = 100
+        else if (t.indexOf(w) === 0 && t.length <= w.length + 4) sc = 70
+        else if (w.indexOf(t) === 0) sc = 60
+        else if (t.indexOf(w) >= 0) sc = 30
+        if (sc <= 0) continue
+        if (/动漫|动画/.test(c.categoryName || '')) sc += 3
+        if (c.matches_source) sc += 2
+        if (sc > bestScore) { bestScore = sc; best = c }
+    }
+    return best
+}
+// master → media 展开仅为尽力而为；XPTV 沙箱若无法 GET 该 CDN，必须原样返回 master URL
+async function txFinalM3u8(u) {
+    const safe = String(u || '').replace(/http:\/\//g, 'https://')
+    if (!/^https?:\/\//i.test(safe)) throw new Error('播放地址无效')
+    try {
+        const r = await $fetch.get(safe, { headers: { 'User-Agent': UA } })
+        const text = String(r.data || '')
+        if (!/^\s*#EXTM3U/.test(text)) return safe
+        const lines = text.split(/\r?\n/)
+        if (!lines.some(l => /^#EXT-X-STREAM-INF/.test(l))) return safe
+        for (let i = 0; i < lines.length; i++) {
+            if (!/^#EXT-X-STREAM-INF/.test(lines[i])) continue
+            for (let j = i + 1; j < lines.length; j++) {
+                const v = lines[j].trim()
+                if (!v || v[0] === '#') continue
+                return /^https?:\/\//i.test(v) ? v.replace(/http:\/\//g, 'https://')
+                    : safe.slice(0, safe.lastIndexOf('/') + 1) + v
+            }
+        }
+    } catch (e) { }
+    return safe
+}
+async function txResolve937Once(link, wantName, epNum) {
+    let name = tx937Name(wantName)
+    let ep = Math.max(1, parseInt(epNum, 10) || 1)
+    const info = normalizeLink(link)
+    let meta = null
+    if (!name || ep <= 1) {
+        meta = await txMeta((info && info.cid) || '', (info && info.vid) || '')
+        if (!name) name = tx937Name(meta.name)
+        if (ep <= 1 && meta.eps && meta.eps.length && info && info.vid) {
+            const hit = meta.eps.findIndex(e => e.vid === info.vid)
+            if (hit >= 0) ep = hit + 1
+        }
+    }
+    if (!name) throw new Error('937 未获取到剧名')
+    const hdr = { 'User-Agent': UA, 'Accept': 'application/json', 'Referer': JX937 + '/' }
+    const fetchCands = async (title) => {
+        const q = 'action=resolve&url=' + encodeURIComponent(link) + '&title=' + encodeURIComponent(title)
+        const r = await $fetch.get(JX937 + '/api.php?' + q, { headers: hdr })
+        return { j: safeJson(r.data, {}), q }
+    }
+    let { j: j1, q: q1 } = await fetchCands(name)
+    let pick = tx937Pick(j1.candidates, name)
+    if (!pick) {
+        // 选集标题常带集号/副标题（如「凡人修仙传元婴开始第一集」），改回标准剧名匹配
+        meta = meta || await txMeta((info && info.cid) || '', (info && info.vid) || '')
+        const alt = tx937Name(meta.name)
+        if (alt && alt !== name) {
+            name = alt
+            const retry = await fetchCands(name)
+            j1 = retry.j; q1 = retry.q
+            pick = tx937Pick(j1.candidates, name)
+            if (pick && (!epNum || epNum === 99999) && meta.eps && meta.eps.length && info && info.vid) {
+                const hit = meta.eps.findIndex(e => e.vid === info.vid)
+                if (hit >= 0) ep = hit + 1
+            }
+        }
+    }
+    if (!pick) throw new Error('937 片库未找到：' + name)
+    const tryEp = async (n) => {
+        const q = q1 + '&content_id=' + encodeURIComponent(pick.contentId) + '&episode=' + n
+        const r = await $fetch.get(JX937 + '/api.php?' + q, { headers: hdr })
+        const j = safeJson(r.data, {})
+        return j.stream_url || j.source_url || ''
+    }
+    let stream = await tryEp(ep)
+    if (!/^https?:\/\//i.test(stream) && ep !== 1) stream = await tryEp(1)
+    if (!/^https?:\/\//i.test(stream)) throw new Error('937 片库未返回播放地址')
+    return txFinalM3u8(stream)
+}
+async function txResolve937(link, name, ep) {
+    let last = null
+    for (let i = 0; i < 2; i++) {
+        try { return await txResolve937Once(link, name, ep) } catch (e) {
+            last = e
+            if (i < 1) await new Promise(r => setTimeout(r, 350))
+        }
+    }
+    throw last
+}
+// 仅识别凡人修仙传（按标题或 cid），不触碰其他剧集
+function txIsFanren(info) {
+    return /凡人修仙传/.test(String(info && info.name || '')) ||
+        /mzc003onbddtsyr/i.test(String((info && info.cid) || '') + ' ' + String((info && info.link) || ''))
+}
+
 // --------------------- B站 ---------------------
 function biliNormalize(text) {
     const s = String(text || '')
@@ -982,7 +1094,14 @@ async function biliPgcResolve(epId, aid, cid) {
 // ===================== 解析分发 =====================
 async function resolveUrl(info) {
     if (info.p === 'tx') {
-        // 优先 BFQ 安全隧道（H.264/AVC，XPTV 内核可播有画面）；失败退 789（HEVC，部分播放器仅声音）
+        // 仅凡人修仙传：BFQ 默认线路单次尝试 → 937 片库 H.264 兜底 → 789 → 麒麟
+        if (txIsFanren(info)) {
+            try { return await txResolveBfqOnce(info.link, '') } catch (e) { $print('凡人修仙传 BFQ失败，退937: ' + e.message) }
+            try { return await txResolve937(info.link, info.name, info.ep) } catch (e) { $print('937失败，退789: ' + e.message) }
+            try { return await txResolve789(info.link) } catch (e) { $print('789失败，退麒麟: ' + e.message) }
+            return txResolve(info.link)
+        }
+        // 其他剧集：与 v20261225b 完全一致
         try { return await txResolveBfq(info.link) } catch (e) { $print('BFQ失败，退789: ' + e.message) }
         try { return await txResolve789(info.link) } catch (e) { $print('789失败，退麒麟: ' + e.message) }
         return txResolve(info.link)
