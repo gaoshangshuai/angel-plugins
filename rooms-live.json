@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T22:21:59.014Z",
+  "updated": "2026-12-27T01:49:41.870Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -14,6 +14,32 @@
       "flvUrl": "",
       "startTime": 0,
       "source": "cached_ssr_verified"
+    },
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570602859985243152",
+      "status": 2,
+      "title": "央视新闻频道正在直播",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3291431kt327g5p3g30namhaajmia960",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABQElynPn2hqj4kboQgxUZRJJqZ5EKDxFY0APiUqSPHQkVXNlb1rPmSwq_MQlL92mS",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
+    },
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570602969527729890",
+      "status": 2,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfgo3bf3-ok39ywUYFJ-ReK8=",
+      "flvUrl": "http://live.xhscdn.com/live/570602969527729890.flv",
+      "startTime": 1798333203000,
+      "source": "onebox"
     }
   },
   "errors": []
