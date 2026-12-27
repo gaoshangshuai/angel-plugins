@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T01:49:41.870Z",
+  "updated": "2026-12-27T07:58:27.569Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -26,7 +26,7 @@
       "xsecToken": "ABQElynPn2hqj4kboQgxUZRJJqZ5EKDxFY0APiUqSPHQkVXNlb1rPmSwq_MQlL92mS",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
     },
     "xxqg": {
       "id": "xxqg",
@@ -39,6 +39,19 @@
       "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfgo3bf3-ok39ywUYFJ-ReK8=",
       "flvUrl": "http://live.xhscdn.com/live/570602969527729890.flv",
       "startTime": 1798333203000,
+      "source": "cached_ssr_verified"
+    },
+    "ysp": {
+      "id": "ysp",
+      "roomId": "570603367868801621",
+      "status": 2,
+      "title": "央视频",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
+      "host": "央视频",
+      "homeId": "5eac59390000000001006d11",
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04r2pGeeWk2pmixiwI7sgFog=",
+      "flvUrl": "http://live.xhscdn.com/live/570603367868801621.flv",
+      "startTime": 1798356495000,
       "source": "onebox"
     }
   },
