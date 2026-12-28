@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T12:14:53.356Z",
+  "updated": "2026-12-28T22:44:37.786Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -17,29 +17,16 @@
     },
     "ysp": {
       "id": "ysp",
-      "roomId": "570605002991623857",
+      "roomId": "570605254298490925",
       "status": 2,
       "title": "央视频",
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
       "host": "央视频",
       "homeId": "5eac59390000000001006d11",
-      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04igkLUxe-7kgqoIT9KIidkQ=",
-      "flvUrl": "http://live.xhscdn.com/live/570605002991623857.flv",
-      "startTime": 1798457400000,
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04rk7iVgnPer8K-apIXXincs=",
+      "flvUrl": "http://live.xhscdn.com/live/570605254298490925.flv",
+      "startTime": 1798468803000,
       "source": "onebox"
-    },
-    "cctv": {
-      "id": "cctv",
-      "roomId": "570604773497035341",
-      "status": 2,
-      "title": "央视新闻频道正在直播",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329a7nl2nkk1g5p3g30namhaaf3oa4c8",
-      "host": "央视网",
-      "homeId": "6470182e000000002a03454a",
-      "xsecToken": "ABjgNt6vX8dLfmgqIsb43Y9FZHyuGAxlAehOu914ODlJgzEKt7N8B97NCqXTase-X6",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
     },
     "kuaikan": {
       "id": "kuaikan",
@@ -53,19 +40,6 @@
       "flvUrl": "",
       "startTime": 0,
       "source": "cached_ssr_verified"
-    },
-    "xxqg": {
-      "id": "xxqg",
-      "roomId": "570605031093894039",
-      "status": 2,
-      "title": "学习强国",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
-      "host": "学习强国",
-      "homeId": "6790bdb1000000000403718b",
-      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfrjRUZOm4aVD4jDSiISW_Bs=",
-      "flvUrl": "http://live.xhscdn.com/live/570605031093894039.flv",
-      "startTime": 1798455639000,
-      "source": "onebox"
     }
   },
   "errors": []
