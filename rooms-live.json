@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T23:38:18.046Z",
+  "updated": "2026-12-28T03:21:04.437Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
@@ -27,6 +27,45 @@
       "flvUrl": "http://live.xhscdn.com/live/570603367868801621.flv",
       "startTime": 1798356495000,
       "source": "cached_ssr_verified"
+    },
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570604564251592370",
+      "status": 2,
+      "title": "把中国味道讲给世界听",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329a7nl2nkk005p3g30namhaahpmf36o",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "AB_UXjkrn8YK_2u3lEjdu-YZZj0g26I2ZsnI3lH-Us_XrckYZcU0MQBamW6PyLfvIn",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
+    },
+    "kuaikan": {
+      "id": "kuaikan",
+      "roomId": "570604374516484246",
+      "status": 2,
+      "title": "鲜花舍快看放映厅《武林外传》",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3283grlpp6c705p07r5m7uan5ub7lqs0",
+      "host": "快看",
+      "homeId": "6407d96c000000001f032ae5",
+      "xsecToken": "ABtRyQKiuCoJxXFH6Tk4oNkpVa5pmXCqgTicn6La3ylPF3suD2usmDT68L_B2f0XW4",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
+    },
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570604419546532984",
+      "status": 2,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfrjRUZOm4aVD4jDSiISW_Bs=",
+      "flvUrl": "http://live.xhscdn.com/live/570604419546532984.flv",
+      "startTime": 1798419611000,
+      "source": "onebox"
     }
   },
   "errors": []
