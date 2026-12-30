@@ -1,19 +1,19 @@
 {
-  "updated": "2026-12-30T01:42:30.882Z",
+  "updated": "2026-12-30T08:43:51.720Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
       "id": "xhw",
-      "roomId": "570606376879623751",
+      "roomId": "570607786499550713",
       "status": 2,
       "title": "老片回放《少年包青天》",
       "cover": "https://ci.xiaohongshu.com/alpha_image/1040g050329bqkf59kg1g5opg258ovc42v4rd4a8",
       "host": "新华网",
       "homeId": "63301151000000002303b082",
-      "xsecToken": "ABDLzl638DGG2t8RwRmnKEWtF35OEL60KZ7Wbgu8OdAUixSI9Lls9aH1UB5jLH2ABP",
+      "xsecToken": "ABQc_Z1IVEaU6S_9XxyrbeMFybKMzggUkw6CylDcOZzogL4T78kd5MSFs5qA3lEl_C",
       "flvUrl": "",
       "startTime": 0,
-      "source": "cached_ssr_verified"
+      "source": "search_notes_live_v2"
     },
     "ysp": {
       "id": "ysp",
@@ -52,19 +52,19 @@
       "xsecToken": "ABvrrQVG3-JSFSuh3DDJxQd3JzTGKwkn3mtJIcZxLfgUDdH2cLwk9eXHmLJ1fidtGQ",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
+      "source": "cached_ssr_verified"
     },
     "xxqg": {
       "id": "xxqg",
-      "roomId": "570607319169549536",
+      "roomId": "570607650081747752",
       "status": 2,
       "title": "学习强国",
       "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
       "host": "学习强国",
       "homeId": "6790bdb1000000000403718b",
       "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfrTUT5D551268No_cN6N_gI=",
-      "flvUrl": "http://live.xhscdn.com/live/570607319169549536.flv",
-      "startTime": 1798592401000,
+      "flvUrl": "http://live.xhscdn.com/live/570607650081747752.flv",
+      "startTime": 1798612197000,
       "source": "onebox"
     }
   },
