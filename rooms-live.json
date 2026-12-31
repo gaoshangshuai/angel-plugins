@@ -1,20 +1,7 @@
 {
-  "updated": "2026-12-31T10:44:36.353Z",
+  "updated": "2026-12-31T18:17:02.620Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
-    "xhw": {
-      "id": "xhw",
-      "roomId": "570609338125364008",
-      "status": 2,
-      "title": "二〇二七年新年贺词倒计时特别报道",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329ej25f44gag5opg258ovc42i0juso8",
-      "host": "新华网",
-      "homeId": "63301151000000002303b082",
-      "xsecToken": "ABmS3ElgD7z5G6_vW_L-MARVMeGNfZci0IlhZip8SV2G-Jk8kkIZdWrgGp8xpJ8gMw",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
-    },
     "kuaikan": {
       "id": "kuaikan",
       "roomId": "570609356426903331",
@@ -24,19 +11,6 @@
       "host": "快看",
       "homeId": "6407d96c000000001f032ae5",
       "xsecToken": "AB0FR0j1aIHXVZgEy-KgfTCBCwgbfgxXPoAfW5IWEDfN6nlyLlYykubux9rIS6MiZo",
-      "flvUrl": "",
-      "startTime": 0,
-      "source": "search_notes_live_v2"
-    },
-    "cctv": {
-      "id": "cctv",
-      "roomId": "570608711008967996",
-      "status": 2,
-      "title": "央视新闻频道正在直播",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329e17dvela705p3g30namhaanhqulhg",
-      "host": "央视网",
-      "homeId": "6470182e000000002a03454a",
-      "xsecToken": "AB8ATKxTKZ4SM186eqzk79ViLFH6R6a0cu6AA_mke-7SmMbWPYJFA0dIhqSGhFKD2f",
       "flvUrl": "",
       "startTime": 0,
       "source": "cached_ssr_verified"
