@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T18:17:02.620Z",
+  "updated": "2026-12-31T23:45:59.351Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -14,6 +14,58 @@
       "flvUrl": "",
       "startTime": 0,
       "source": "cached_ssr_verified"
+    },
+    "cctv": {
+      "id": "cctv",
+      "roomId": "570610086119929942",
+      "status": 2,
+      "title": "天安门广场2027年元旦升国旗仪式",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329f88rvjkk705p7har8189tkkho1j9o",
+      "host": "央视网",
+      "homeId": "6470182e000000002a03454a",
+      "xsecToken": "ABywlZpC5I9b0mMpMizxzZm-Awdwt8RPw620z2wBl1M_SOIsEDrWq-aXZWwzvd-h0M",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
+    },
+    "ysp": {
+      "id": "ysp",
+      "roomId": "570610038656662942",
+      "status": 2,
+      "title": "央视频",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
+      "host": "央视频",
+      "homeId": "5eac59390000000001006d11",
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04o3_Z7V1SV0tp0SbaU1z7os=",
+      "flvUrl": "http://live.xhscdn.com/live/570610038656662942.flv",
+      "startTime": 1798754457000,
+      "source": "onebox"
+    },
+    "xhw": {
+      "id": "xhw",
+      "roomId": "570610134588372414",
+      "status": 2,
+      "title": "天安门广场举行2027年元旦升国旗仪式",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329ej25f44gc05opg258ovc42tu5v8o0",
+      "host": "新华网",
+      "homeId": "63301151000000002303b082",
+      "xsecToken": "AB6TOvzYoymE_UYPbHFaKIcUwFYea7AmyPEO8mll-oUTq0ZZGpkMqkoIL_jDVz3l8F",
+      "flvUrl": "",
+      "startTime": 0,
+      "source": "search_notes_live_v2"
+    },
+    "xxqg": {
+      "id": "xxqg",
+      "roomId": "570610071523751935",
+      "status": 2,
+      "title": "学习强国",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
+      "host": "学习强国",
+      "homeId": "6790bdb1000000000403718b",
+      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfpn6MzPZdDvvJnoggyx5OFk=",
+      "flvUrl": "http://live.xhscdn.com/live/570610071523751935.flv",
+      "startTime": 1798756203000,
+      "source": "onebox"
     }
   },
   "errors": []
