@@ -1,32 +1,32 @@
 {
-  "updated": "2026-12-31T03:05:03.892Z",
+  "updated": "2026-12-31T10:44:36.353Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "xhw": {
       "id": "xhw",
-      "roomId": "570607786499550713",
+      "roomId": "570609338125364008",
       "status": 2,
-      "title": "老片回放《少年包青天》",
-      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g050329bqkf59kg1g5opg258ovc42v4rd4a8",
+      "title": "二〇二七年新年贺词倒计时特别报道",
+      "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo329ej25f44gag5opg258ovc42i0juso8",
       "host": "新华网",
       "homeId": "63301151000000002303b082",
-      "xsecToken": "ABQc_Z1IVEaU6S_9XxyrbeMFybKMzggUkw6CylDcOZzogL4T78kd5MSFs5qA3lEl_C",
+      "xsecToken": "ABmS3ElgD7z5G6_vW_L-MARVMeGNfZci0IlhZip8SV2G-Jk8kkIZdWrgGp8xpJ8gMw",
       "flvUrl": "",
       "startTime": 0,
-      "source": "cached_ssr_verified"
+      "source": "search_notes_live_v2"
     },
     "kuaikan": {
       "id": "kuaikan",
-      "roomId": "570604374516484246",
+      "roomId": "570609356426903331",
       "status": 2,
       "title": "鲜花舍快看放映厅《武林外传》",
       "cover": "https://ci.xiaohongshu.com/alpha_image/1040g3lo3283grlpp6c705p07r5m7uan5ub7lqs0",
       "host": "快看",
       "homeId": "6407d96c000000001f032ae5",
-      "xsecToken": "ABtRyQKiuCoJxXFH6Tk4oNkpVa5pmXCqgTicn6La3ylPF3suD2usmDT68L_B2f0XW4",
+      "xsecToken": "AB0FR0j1aIHXVZgEy-KgfTCBCwgbfgxXPoAfW5IWEDfN6nlyLlYykubux9rIS6MiZo",
       "flvUrl": "",
       "startTime": 0,
-      "source": "cached_ssr_verified"
+      "source": "search_notes_live_v2"
     },
     "cctv": {
       "id": "cctv",
@@ -39,20 +39,7 @@
       "xsecToken": "AB8ATKxTKZ4SM186eqzk79ViLFH6R6a0cu6AA_mke-7SmMbWPYJFA0dIhqSGhFKD2f",
       "flvUrl": "",
       "startTime": 0,
-      "source": "search_notes_live_v2"
-    },
-    "xxqg": {
-      "id": "xxqg",
-      "roomId": "570608759847926705",
-      "status": 2,
-      "title": "学习强国",
-      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/1040g2jo31enjasju66005psgnmoh6scbdl533to",
-      "host": "学习强国",
-      "homeId": "6790bdb1000000000403718b",
-      "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvftV8DPIcSLM9QPD7qIMmr-I=",
-      "flvUrl": "http://live.xhscdn.com/live/570608759847926705.flv",
-      "startTime": 1798678787000,
-      "source": "onebox"
+      "source": "cached_ssr_verified"
     }
   },
   "errors": []
