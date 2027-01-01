@@ -1,18 +1,17 @@
 /**
- * 全网链接解析 v20261225c（仅凡人修仙传增加 937 片库兜底，其余链路同 v20261225b）
+ * 全网链接解析 v20270102-xptv（Apple TV / XPTV 协议适配：ext.url + urls/headers 无 parse）
  *
- * 支持平台：腾讯视频 / 哔哩哔哩（含番剧）
- * 架构参考：github.com/88lin/video_vip 的多平台识别 + 多源回退 + 智能标题
+ * 架构参考：github.com/88lin/video_vip 的多源回退 + 智能标题
  *
  * 用法：
- *   1) 搜索框粘贴链接 → 自动识别平台并解析播放（抓真实标题）
- *   2) 搜索框输入剧名 → 腾讯/B站聚合搜索 → 点开选集 → 解析播放（带海报）
- *      角标只显示平台字样（腾讯/B站）；也可加前缀单独搜：tx: / bili:
+ *   1) 搜索框粘贴腾讯链接 → 自动解析播放（抓真实标题）
+ *   2) 搜索框输入剧名 → 腾讯搜索 → 点开选集 → 解析播放
+ *      可加前缀单独搜：tx: / qq:
  *
- * 解析链路：
- *   腾讯   → BFQ 安全隧道（art.txnp.cn：RSA-OAEP + AES-256-GCM 纯JS加密请求 → 返回 H.264 m3u8，XPTV 可播）
- *             789（HEVC/H.265，XPTV 有声无画）作为备用；麒麟为图片伪装分片
- *   B站    → 官方公开接口：UGC 用 view/playurl；番剧用 wbi 搜索 + pgc season/playurl
+ * 解析链路（全部为 H.264，XPTV 可播优先）：
+ *   腾讯 → BFQ 安全隧道（art.txnp.cn：RSA-OAEP + AES-256-GCM → H.264 m3u8）
+ *          凡人修仙传额外优先 937 片库；随后腾讯官方 getinfo 免费直源（MP4）
+ *          再退 789（HEVC/H.265，XPTV 可能无声画）、麒麟（图片伪装分片）
  *
  * 版权限制：仅解析用户有权访问的公开免费内容，不绕过 VIP/鉴权。
  */
@@ -20,7 +19,6 @@
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const JIEXI789 = 'https://api-api.789jiexi.net'
 const QILIN = 'https://free.maccms.xyz'
-const BILI_API = 'https://api.bilibili.com'
 const PB_HEADERS = {
     'accept': 'application/json, text/plain, */*',
     'content-type': 'application/json',
@@ -505,22 +503,17 @@ function pickDirectUrl(data) {
 // ===================== 平台识别与链接规范化 =====================
 function detectPlatform(text) {
     const s = String(text || '')
-    if (/bilibili\.com|b23\.tv|bilibili\.cn/i.test(s)) return 'bili'
-    if (/v\.qq\.com|qq\.com\/x\/cover/i.test(s)) return 'tx'
-    return ''
+    return /v\.qq\.com|qq\.com\/x\/cover/i.test(s) ? 'tx' : ''
 }
 
-// 统一入口：从任意文本（含分享文案）提取规范化链接
+// 统一入口：从任意文本（含分享文案）提取规范化腾讯链接
 function normalizeLink(text) {
     const s = String(text || '')
-    const p = detectPlatform(s)
-    if (p === 'tx') return txNormalize(s)
-    if (p === 'bili') return biliNormalize(s)
-    return null
+    return detectPlatform(s) === 'tx' ? txNormalize(s) : null
 }
 
 // --------------------- 腾讯 ---------------------
-function txCoverLink(cid, vid) { return 'https://v.qq.com/x/cover/' + cid + '/' + vid + '.html' }
+function txCoverLink(cid, vid) { return vid ? 'https://v.qq.com/x/cover/' + cid + '/' + vid + '.html' : 'https://v.qq.com/x/cover/' + cid + '/' }
 function txNormalize(text) {
     const s = String(text || '')
     let m = s.match(/https?:\/\/(?:m\.)?v\.qq\.com\/x\/cover\/([A-Za-z0-9]+)\/([A-Za-z0-9]+)\.html/i)
@@ -529,7 +522,7 @@ function txNormalize(text) {
     m = s.match(/https?:\/\/(?:m\.)?v\.qq\.com\/x\/page\/([A-Za-z0-9]+)\.html/i)
     if (m) return { p: 'tx', link: 'https://m.v.qq.com/x/m/play?vid=' + m[1], cid: '', vid: m[1] }
     // 只有 cid 的剧集页
-    m = s.match(/https?:\/\/(?:m\.)?v\.qq\.com\/x\/cover\/([A-Za-z0-9]+)\.html/i)
+    m = s.match(/https?:\/\/(?:m\.)?v\.qq\.com\/x\/cover\/([A-Za-z0-9]+)(?:\/?\.html|\/|$|\?)/i)
     if (m) return { p: 'tx', link: 'https://v.qq.com/x/cover/' + m[1] + '/', cid: m[1], vid: '' }
     m = s.match(/https?:\/\/(?:m\.)?v\.qq\.com\/[^\s"'<>]*\?([^\s"'<>#]+)/i)
     if (m) {
@@ -544,6 +537,8 @@ function txParseIds(link) {
     const s = String(link || '')
     let m = s.match(/\/x\/cover\/([A-Za-z0-9]+)\/([A-Za-z0-9]+)\.html/i)
     if (m) return { cid: m[1], vid: m[2] }
+    m = s.match(/\/x\/cover\/([A-Za-z0-9]+)\/(?:\.html|$|\?)/i)
+    if (m) return { cid: m[1], vid: '' }
     const qs = s.split('?')[1]
     const cid = queryParam(qs, 'cid'), vid = queryParam(qs, 'vid')
     return (isId(cid) || isId(vid)) ? { cid, vid } : { cid: '', vid: '' }
@@ -690,9 +685,9 @@ async function txEpisodes(cid, vid, fallbackName) {
     const epNum = e => e._fix || numOf(e.name)
     eps.sort((a, b) => epNum(a) - epNum(b))
     const tracks = eps.map(e => ({ name: e.name,
-        ext: { t: 'play', p: 'tx', link: txCoverLink(cid, e.vid), name: e.name } }))
+        ext: { t: 'play', p: 'tx', url: txCoverLink(cid, e.vid), link: txCoverLink(cid, e.vid), name: e.name } }))
     if (!tracks.length && vid) tracks.push({ name: fallbackName || '正片',
-        ext: { t: 'play', p: 'tx', link: txCoverLink(cid, vid), name: fallbackName || '正片' } })
+        ext: { t: 'play', p: 'tx', url: txCoverLink(cid, vid), link: txCoverLink(cid, vid), name: fallbackName || '正片' } })
     return tracks
 }
 
@@ -879,9 +874,11 @@ async function txResolveBfqOnce(link, route) {
     let m3u8 = j.url.replace(/http:\/\//g, 'https://')
     // 注：omts.tc.qq.com / defaultts.tc.qq.com 是腾讯官方 H.264 直源（非 HEVC），XPTV 可播；
     // 4K / 4K2 线路反而常返回 HEVC，故默认线路优先，仅在解析失败时才切线路。
-    // 返回 master m3u8 地址本身（XPTV 内核支持 EXT-X-STREAM-INF 跟随相对路径）
-    // 若个别版本不支持，可在 bfqExpandM3u8 展开为绝对地址，但那会返回文本内容而非 URL，故默认关闭
-    return m3u8
+    // v20270102 修复：master 含 #EXT-X-STREAM-INF + 相对路径，部分 XPTV 内核跟随相对路径会加载异常；
+    // txFinalM3u8 会尝试展开为绝对 media playlist URL，沙箱无法 GET 该 CDN 时自动回退原 master。
+    // 仅 master（index.m3u8）才 GET 展开为绝对 media playlist，避免对已是 media 的地址多发一次请求；
+    // 沙箱访问该 CDN 失败时 txFinalM3u8 自动回退原 master
+    return /\/index\.m3u8(?:\?|$)/i.test(m3u8) ? await txFinalM3u8(m3u8) : m3u8
 }
 async function txResolveBfq(link) {
     let last = null
@@ -891,7 +888,7 @@ async function txResolveBfq(link) {
         for (let i = 0; i < 3; i++) {
             try { return await txResolveBfqOnce(link, route) } catch (e) {
                 last = e
-                if (e.kind === 'structure') return Promise.reject(e)
+                // v20270102: 单次页面参数结构异常不再直接放弃，继续尝试 4K / 4K2 线路
                 if (i < 2) await new Promise(r => setTimeout(r, 250 * (i + 1)))
             }
         }
@@ -1011,106 +1008,45 @@ function txIsFanren(info) {
         /mzc003onbddtsyr/i.test(String((info && info.cid) || '') + ' ' + String((info && info.link) || ''))
 }
 
-// --------------------- B站 ---------------------
-function biliNormalize(text) {
-    const s = String(text || '')
-    let m = s.match(/https?:\/\/(?:www\.|m\.)?bilibili\.com\/bangumi\/play\/(ss|ep)(\d+)/i)
-    if (m) {
-        return { p: 'bili', kind: 'pgc', season_id: m[1].toLowerCase() === 'ss' ? m[2] : '',
-                 ep_id: m[1].toLowerCase() === 'ep' ? m[2] : '', link: 'https://www.bilibili.com/bangumi/play/' + m[1].toLowerCase() + m[2] }
+// --------------------- 腾讯官方免费直源（H.264 MP4，不绕过鉴权）---------------------
+// 仅当 getinfo 返回 fvkey（用户有权访问的公开免费内容）时才可拼出直链；VIP 集无 fvkey 直接失败
+async function txResolveOfficial(link) {
+    const info = txParseIds(link)
+    const vid = info && info.vid
+    if (!vid) { const e = new Error('官方直源缺少 vid'); e.kind = 'unsupported'; throw e }
+    const u = 'https://vv.video.qq.com/getinfo?vids=' + encodeURIComponent(vid) +
+        '&platform=101001&charge=0&otype=json&defn=shd'
+    const r = await $fetch.get(u, { headers: { 'User-Agent': UA, 'Referer': 'https://v.qq.com/' } })
+    const s = String(r.data || '')
+    const m = s.match(/QZOutputJson=([\s\S]*);?$/)
+    if (!m) { const e = new Error('官方直源响应异常'); e.kind = 'structure'; throw e }
+    const j = safeJson(m[1].replace(/;$/, ''), {})
+    const vi = ((j.vl || {}).vi || [])[0]
+    if (!vi || !vi.fn || !vi.fvkey || !((vi.ul || {}).ui || []).length) {
+        const e = new Error('该集无免费官方直源（VIP/付费或已下架）')
+        e.kind = 'unsupported'; throw e
     }
-    m = s.match(/https?:\/\/(?:www\.|m\.)?bilibili\.com\/video\/(BV[A-Za-z0-9]+|av\d+)/i)
-    if (m) return { p: 'bili', bvid: m[1], link: 'https://www.bilibili.com/video/' + m[1] }
-    m = s.match(/https?:\/\/b23\.tv\/([A-Za-z0-9]+)/i)
-    if (m) return { p: 'bili', short: m[1], link: 'https://b23.tv/' + m[1] }
-    m = s.match(/\b(BV[A-Za-z0-9]{10})\b/i)
-    if (m) return { p: 'bili', bvid: m[1], link: 'https://www.bilibili.com/video/' + m[1] }
-    m = s.match(/\bav(\d+)\b/i)
-    if (m) return { p: 'bili', bvid: 'av' + m[1], link: 'https://www.bilibili.com/video/av' + m[1] }
-    return null
-}
-async function biliView(bvid) {
-    const key = /^av\d+/i.test(bvid) ? 'aid=' + bvid.slice(2) : 'bvid=' + encodeURIComponent(bvid)
-    const r = await $fetch.get(BILI_API + '/x/web-interface/view?' + key,
-        { headers: { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/' } })
-    const j = safeJson(r.data, {})
-    return j.code === 0 ? j.data : null
-}
-async function biliMeta(bvid) {
-    const d = await biliView(bvid)
-    if (!d) return { name: '', pic: '', cid: '', eps: [] }
-    const eps = (d.pages || []).map(p => ({ name: 'P' + p.page + ' ' + (p.part || ''), cid: String(p.cid) }))
-    return { name: String(d.title || ''), pic: normalizePic(d.pic), cid: String(d.cid || ''), eps }
-}
-async function biliResolve(bvid, cid) {
-    if (!cid) {
-        const d = await biliView(bvid)
-        cid = d && d.cid
-    }
-    if (!cid) throw new Error('B站分P cid 获取失败')
-    const key = /^av\d+/i.test(bvid) ? 'aid=' + bvid.slice(2) : 'bvid=' + encodeURIComponent(bvid)
-    const u = BILI_API + '/x/player/playurl?' + key + '&cid=' + encodeURIComponent(cid) + '&qn=64&fnval=0'
-    const r = await $fetch.get(u, { headers: { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/video/' + bvid } })
-    const j = safeJson(r.data, {})
-    if (j.code !== 0) throw new Error('B站播放接口：' + (j.message || ('code=' + j.code)))
-    const durl = (j.data || {}).durl || []
-    if (!durl.length || !durl[0].url) throw new Error('B站未返回可播直链')
-    return durl[0].url
-}
-// 番剧只展开匿名可看的正片：无角标或“限免”；会员集不放进选集，避免点开才发现不能播
-async function biliPgcTracks(seasonId) {
-    const u = BILI_API + '/pgc/web/season/section?season_id=' + encodeURIComponent(seasonId)
-    const r = await $fetch.get(u, { headers: { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/bangumi/play/ss' + seasonId } })
-    const j = safeJson(r.data, {})
-    if (j.code !== 0 || !j.result) throw new Error('B站番剧选集接口：' + (j.message || ('code=' + j.code)))
-    const main = j.result.main_section || {}
-    const eps = Array.isArray(main.episodes) ? main.episodes : []
-    const tracks = []
-    eps.forEach(e => {
-        const badge = String(e.badge || '')
-        if (/会员|付费|预售/.test(badge)) return
-        if (!e.id || !e.aid || !e.cid) return
-        const title = cleanTitle(e.long_title || e.title)
-        if (!title || /预告|花絮|访谈|幕后/.test(title)) return
-        tracks.push({ name: title, ext: { t: 'play', p: 'bili', kind: 'pgc',
-            season_id: seasonId, ep_id: e.id, aid: e.aid, cid: e.cid,
-            link: 'https://www.bilibili.com/bangumi/play/ep' + e.id, name: title } })
-    })
-    tracks.sort((a, b) => numOf(a.name) - numOf(b.name))
-    return tracks
-}
-async function biliPgcResolve(epId, aid, cid) {
-    if (!epId || !aid || !cid) throw new Error('B站番剧播放参数不完整')
-    const u = BILI_API + '/pgc/player/web/playurl?aid=' + encodeURIComponent(aid) +
-        '&cid=' + encodeURIComponent(cid) + '&ep_id=' + encodeURIComponent(epId) + '&qn=64&fnval=0&fourk=0'
-    const r = await $fetch.get(u, { headers: { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/bangumi/play/ep' + epId } })
-    const j = safeJson(r.data, {})
-    if (j.code !== 0) throw new Error('B站番剧播放接口：' + (j.message || ('code=' + j.code)))
-    const durl = (j.result || j.data || {}).durl || []
-    if (!durl.length || !durl[0].url) throw new Error('该集需要会员或暂无可播直链')
-    return durl[0].url
+    const ui = vi.ul.ui.find(x => /^https?:\/\//i.test(x.url || '')) || vi.ul.ui[0]
+    return String(ui.url).replace(/\/$/, '') + '/' + vi.fn.replace(/^\//, '') +
+        '?vkey=' + encodeURIComponent(vi.fvkey)
 }
 
 // ===================== 解析分发 =====================
 async function resolveUrl(info) {
-    if (info.p === 'tx') {
-        // 仅凡人修仙传：BFQ 默认线路单次尝试 → 937 片库 H.264 兜底 → 789 → 麒麟
-        if (txIsFanren(info)) {
-            try { return await txResolveBfqOnce(info.link, '') } catch (e) { $print('凡人修仙传 BFQ失败，退937: ' + e.message) }
-            try { return await txResolve937(info.link, info.name, info.ep) } catch (e) { $print('937失败，退789: ' + e.message) }
-            try { return await txResolve789(info.link) } catch (e) { $print('789失败，退麒麟: ' + e.message) }
-            return txResolve(info.link)
-        }
-        // 其他剧集：与 v20261225b 完全一致
-        try { return await txResolveBfq(info.link) } catch (e) { $print('BFQ失败，退789: ' + e.message) }
+    if (!info || info.p !== 'tx') throw new Error('该版本仅支持腾讯视频链接')
+    // 凡人修仙传：BFQ 默认线路单次尝试 → 937 片库 → 官方免费直源 → 789 → 麒麟
+    if (txIsFanren(info)) {
+        try { return await txResolveBfqOnce(info.link, '') } catch (e) { $print('BFQ失败，退937: ' + e.message) }
+        try { return await txResolve937(info.link, info.name, info.ep) } catch (e) { $print('937失败，退官方直源: ' + e.message) }
+        try { return await txResolveOfficial(info.link) } catch (e) { $print('官方直源失败，退789: ' + e.message) }
         try { return await txResolve789(info.link) } catch (e) { $print('789失败，退麒麟: ' + e.message) }
         return txResolve(info.link)
     }
-    if (info.p === 'bili') {
-        if (info.kind === 'pgc') return biliPgcResolve(info.ep_id, info.aid, info.cid)
-        return biliResolve(info.bvid, info.cid)
-    }
-    throw new Error('未知平台')
+    // 其他剧集：BFQ 全线路 → 官方免费直源 → 789 → 麒麟
+    try { return await txResolveBfq(info.link) } catch (e) { $print('BFQ失败，退官方直源: ' + e.message) }
+    try { return await txResolveOfficial(info.link) } catch (e) { $print('官方直源失败，退789: ' + e.message) }
+    try { return await txResolve789(info.link) } catch (e) { $print('789失败，退麒麟: ' + e.message) }
+    return txResolve(info.link)
 }
 function friendlyMsg(e) {
     const k = e && e.kind
@@ -1118,14 +1054,14 @@ function friendlyMsg(e) {
     if (k === 'structure') return '解析站结构已变更，暂不可用'
     if (k === 'ratelimit') return '解析站访问频繁，请稍等几秒再点播放'
     if (/无法解析视频|换一个播放源|解析失败/.test(m))
-        return '该集解析站未收录（如仙逆172话这类最新集），VIP/超前点播集通常无源；可点上一集验证，或换其他版本'
+        return '该集解析站未收录，VIP/超前点播集通常无免费源；可点上一集验证，或换其他版本'
     if (/解析失败|换播放源/.test(m)) return '该版本解析站暂未收录，试试搜其他版本（如经典版/正片）'
     return m
 }
 
 // ===================== XPTV 接口 =====================
 const appConfig = {
-    ver: 1,
+    ver: 2,
     title: '全网链接解析',
     site: 'https://v.qq.com',
     tabs: [{ name: '链接解析', ext: { t: 'home' } }],
@@ -1134,30 +1070,22 @@ async function getConfig() { return JSON.stringify(appConfig) }
 
 async function getCards(ext) {
     const list = [
-        { vod_id: 'howto', vod_name: '📌 搜索剧名=腾讯/B站一起搜；粘贴链接=直接播放', vod_pic: '',
-          vod_remarks: '腾讯/B站自动聚合 · 前缀 tx: bili: 可单独搜', ext: { t: 'tip' } },
-        { vod_id: 'demo_tx', vod_name: '示例① 腾讯视频', vod_pic: '',
-          vod_remarks: 'v.qq.com/x/cover', ext: { t: 'link', p: 'tx', link: 'https://v.qq.com/x/cover/mzc002006266llu/c410321r8hs.html', name: '腾讯示例' } },
-        { vod_id: 'demo_bili', vod_name: '示例② 哔哩哔哩', vod_pic: '',
-          vod_remarks: 'bilibili.com/video/BV', ext: { t: 'link', p: 'bili', link: 'https://www.bilibili.com/video/BV1xx411c7mD', bvid: 'BV1xx411c7mD', name: 'B站示例' } }
+        { vod_id: 'howto', vod_name: '📌 搜索剧名=腾讯搜索；粘贴链接=直接播放', vod_pic: '',
+          vod_remarks: '仅腾讯 · bfq/官方直源多线路', ext: { t: 'tip' } },
+        { vod_id: 'demo_tx', vod_name: '示例 腾讯视频', vod_pic: '',
+          vod_remarks: 'v.qq.com/x/cover', ext: { t: 'link', p: 'tx', url: 'https://v.qq.com/x/cover/mzc002006266llu/c410321r8hs.html', link: 'https://v.qq.com/x/cover/mzc002006266llu/c410321r8hs.html', name: '腾讯示例' } }
     ]
     return JSON.stringify({ list, filter: [] })
 }
 
 async function getTracks(ext) {
     ext = safeJson(ext, {})
-    if (ext.p === 'bili' && ext.kind === 'pgc' && ext.season_id) {
-        try {
-            const tracks = await biliPgcTracks(ext.season_id)
-            if (tracks.length) return JSON.stringify({ list: [{ title: ext.name || 'B站番剧', tracks }] })
-        } catch (e) { $print('bili pgc tracks error: ' + e) }
-        return JSON.stringify({ list: [] })
-    }
-    // 腾讯：只要有剧集 cid 就展开全剧集（即使卡片带单集 link，也不能退化成只有一个播放按钮）
-    if (ext.p === 'tx' && (ext.cid || (ext.link && /v\.qq\.com/i.test(ext.link)))) {
+    // 腾讯：只要有剧集 cid 就展开全剧集
+    const inUrl = ext.url || ext.link || ext.vod_id || ''
+    if ((!ext.p || ext.p === 'tx') && (ext.cid || (inUrl && /v\.qq\.com/i.test(inUrl)))) {
         let cid = ext.cid || '', vid = ext.vid || ''
-        if (!cid && ext.link) {
-            const info = txNormalize(ext.link)
+        if (!cid && inUrl) {
+            const info = txNormalize(inUrl)
             if (info) { cid = info.cid; vid = vid || info.vid }
             if (!cid && vid) cid = (await txCidFromVid(vid)).cid
         }
@@ -1166,20 +1094,10 @@ async function getTracks(ext) {
             if (tracks.length) return JSON.stringify({ list: [{ title: ext.name || '选集', tracks }] })
         }
     }
-    if (ext.p === 'bili' && ext.bvid) {
-        try {
-            const meta = await biliMeta(ext.bvid)
-            const tracks = (meta.eps || []).map(e => ({ name: e.name,
-                ext: { t: 'play', p: 'bili', link: 'https://www.bilibili.com/video/' + ext.bvid, bvid: ext.bvid, cid: e.cid, name: e.name } }))
-            if (!tracks.length) tracks.push({ name: meta.name || ext.name || '正片',
-                ext: { t: 'play', p: 'bili', link: 'https://www.bilibili.com/video/' + ext.bvid, bvid: ext.bvid, cid: meta.cid || ext.cid, name: meta.name || ext.name || '正片' } })
-            return JSON.stringify({ list: [{ title: meta.name || ext.name || '选集', tracks }] })
-        } catch (e) { $print('bili meta error: ' + e) }
-    }
-    if (ext.link || ext.bvid) {
+    if (inUrl) {
         const nm = ext.name || '正片'
         return JSON.stringify({ list: [{ title: nm,
-            tracks: [{ name: nm + '（点此播放）', ext: { t: 'play', p: ext.p || 'tx', link: ext.link, bvid: ext.bvid, cid: ext.cid, name: nm } }] }] })
+            tracks: [{ name: nm + '（点此播放）', ext: { t: 'play', p: 'tx', url: inUrl, link: inUrl, name: nm } }] }] })
     }
     if (ext.t === 'tip') return JSON.stringify({ list: [] })
     return JSON.stringify({ list: [] })
@@ -1187,28 +1105,19 @@ async function getTracks(ext) {
 
 async function getPlayinfo(ext) {
     ext = safeJson(ext, {})
-    let info = null
-    if (ext.p === 'bili' && ext.kind === 'pgc') info = { p: 'bili', kind: 'pgc', ep_id: ext.ep_id, aid: ext.aid, cid: ext.cid, link: ext.link, season_id: ext.season_id }
-    else if (ext.p === 'bili' && ext.bvid) info = { p: 'bili', bvid: ext.bvid, cid: ext.cid, link: ext.link }
-    else {
-        info = normalizeLink(ext.link || ext.vod_id || '')
-        if (info && info.p === 'bili' && ext.bvid) info.bvid = ext.bvid
-    }
-    if (info && info.p === 'bili' && info.kind === 'pgc' && !info.ep_id && info.season_id) {
-        const tracks = await biliPgcTracks(info.season_id)
-        if (tracks.length) info = tracks[0].ext
-    }
-    if (!info) return JSON.stringify({ urls: [], msg: '链接格式不对：支持腾讯/B站视频链接' })
+    // XPTV Spider 约定 getTracks → getPlayinfo 用 ext.url 传递地址（同时兼容旧版 link / vod_id）
+    const raw = ext.url || ext.playurl || ext.link || ext.vod_id || ''
+    const info = normalizeLink(raw)
+    if (!info) { $print('[v20270102-xptv] getPlayinfo 未识别链接: ' + String(raw).slice(0, 160)); return JSON.stringify({ urls: [] }) }
     try {
-        if (info.p === 'tx' && !info.cid && info.vid) {
+        if (!info.cid && info.vid) {
             const r = await txCidFromVid(info.vid)
             if (r.cid) { info.cid = r.cid; info.link = txCoverLink(r.cid, info.vid) }
         }
         const url = await resolveUrl(info)
-        const headers = info.p === 'bili'
-            ? { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/' }
-            : { 'User-Agent': UA }
-        return JSON.stringify({ urls: [url], headers: [headers], parse: 1 })
+        // XPTV 规范：只返回 urls + headers，不返回 parse（多余字段会被部分版本当作二次解析）
+        $print('[v20270102-xptv] 解析成功 ' + info.vid + ' -> ' + url.slice(0, 120))
+        return JSON.stringify({ urls: [url], headers: [{ 'User-Agent': UA }] })
     } catch (e) {
         return JSON.stringify({ urls: [], msg: friendlyMsg(e) })
     }
@@ -1216,11 +1125,9 @@ async function getPlayinfo(ext) {
 
 // --------------------- 搜索 ---------------------
 function searchPlatform(text) {
-    const m = String(text).match(/^(tx|qq|bili|b)\s*[:：]\s*(.+)$/i)
-    if (!m) return { p: '', q: String(text).trim(), explicit: false }
-    const k = m[1].toLowerCase()
-    return { p: (k === 'bili' || k === 'b') ? 'bili' : 'tx',
-             q: m[2].trim(), explicit: true }
+    const m = String(text).match(/^(tx|qq)\s*[:：]\s*(.+)$/i)
+    if (!m) return { p: 'tx', q: String(text).trim(), explicit: false }
+    return { p: 'tx', q: m[2].trim(), explicit: true }
 }
 // 搜索结果噪声：短视频切片/解说/原著解读等（点开只有播放按钮、无剧集）
 function isNoiseTitle(title) {
@@ -1277,7 +1184,8 @@ async function searchTx(text, page) {
                 seen[cid] = 1
                 cards.push({ vod_id: 'tx_' + cid, vod_name: title, vod_pic: normalizePic(vi.imgUrl || vi.playCover || (vi.coverDoc || {}).imgUrl),
                     vod_remarks: '腾讯', _score: titleScore(title, text),
-                    ext: { p: 'tx', cid, vid: vi.videoDoc && vi.videoDoc.vid || '', name: title } })
+                    ext: { p: 'tx', cid, vid: vi.videoDoc && vi.videoDoc.vid || '',
+                           url: txCoverLink(cid, vi.videoDoc && vi.videoDoc.vid || ''), name: title } })
             }
             ;(data.areaBoxList || []).forEach(b => (b.itemList || []).forEach(push))
             ;((data.normalList || {}).itemList || []).forEach(push)
@@ -1290,184 +1198,47 @@ async function searchTx(text, page) {
     cards.sort((a, b) => (b._score - a._score))
     return cards.slice(0, 24)
 }
-async function searchBiliBangumi(text, page) {
-    const cards = []
-    const delays = [900, 1800, 3000]
-    for (let attempt = 0; attempt < 4; attempt++) {
-        try {
-            const u = BILI_API + '/x/web-interface/wbi/search/type?search_type=media_bangumi&keyword=' +
-                encodeURIComponent(text) + '&page=' + page + '&_t=' + Date.now()
-            const r = await $fetch.get(u, { headers: { 'User-Agent': UA, 'Referer': 'https://search.bilibili.com/' } })
-            const raw = String(r.data || '')
-            if (raw.charAt(0) !== '{') throw new Error('风控拦截页')
-            const j = safeJson(raw, {})
-            if (j.code !== 0) throw new Error('B站番剧搜索 code=' + j.code)
-            const arr = ((j || {}).data || {}).result || []
-            const seen = {}
-            arr.forEach(it => {
-                const seasonId = String(it.season_id || it.pgc_season_id || '')
-                const title = cleanTitle(it.title)
-                if (!seasonId || !title || seen[seasonId]) return
-                if (title.indexOf(text) < 0 && text.indexOf(title) < 0) return
-                seen[seasonId] = 1
-                cards.push({ vod_id: 'bili_pgc_' + seasonId, vod_name: title,
-                    vod_pic: normalizePic(it.cover), vod_remarks: 'B站',
-                    ext: { p: 'bili', kind: 'pgc', season_id: seasonId, name: title } })
-            })
-            break
-        } catch (e) {
-            if (attempt === 3) $print('bili bangumi search error: ' + e)
-            if (attempt < 3) await new Promise(res => setTimeout(res, delays[attempt]))
-        }
-    }
-    return cards
-}
-async function searchBili(text, page) {
-    const cards = []
-    // B站短时风控：连续请求会直接返回 HTML 拦截页（非 JSON），需退避重试
-    const delays = [900, 1800, 3000]
-    for (let attempt = 0; attempt < 4; attempt++) {
-        try {
-            const u = BILI_API + '/x/web-interface/search/type?search_type=video&keyword=' +
-                encodeURIComponent(text) + '&page=' + page + '&_t=' + Date.now()
-            const r = await $fetch.get(u, { headers: { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/' } })
-            const raw = String(r.data || '')
-            if (raw.charAt(0) !== '{') throw new Error('风控拦截页')
-            const j = safeJson(raw, {})
-            if (j.code !== 0) throw new Error('B站返回 code=' + j.code)
-            const arr = ((j || {}).data || {}).result || []
-            if (!arr.length) throw new Error('B站返回空结果')
-            const seen = {}
-            arr.forEach(it => {
-                const bvid = it.bvid
-                if (!bvid || seen[bvid]) return
-                const title = cleanTitle(it.title)
-                if (!title) return
-                // 过滤明显无关的 UGC：查询词须出现在标题里（B站搜索 fuzzy 太宽）
-                if (title.indexOf(text) < 0) return
-                // 排除相声/游戏/吃播/短剧解读/切片等噪音
-                if (/(相声|小品|助眠|开箱|试吃|薯条|零食|和平精英|王者|原神|吃鸡|皮肤爆料|剧本杀|一次看完|万字|一口气看|解说|盘点|吐槽|鬼畜|混剪)/.test(title)) return
-                if (isNoiseTitle(title)) return
-                seen[bvid] = 1
-                cards.push({ vod_id: 'bili_' + bvid, vod_name: title,
-                    vod_pic: normalizePic(it.pic), vod_remarks: 'B站',
-                    ext: { p: 'bili', bvid, link: 'https://www.bilibili.com/video/' + bvid, name: title } })
-            })
-            break
-        } catch (e) {
-            if (attempt === 3) $print('bili search error: ' + e)
-            if (attempt < 3) await new Promise(res => setTimeout(res, delays[attempt]))
-        }
-    }
-    // 番剧走独立 wbi 搜索，避免与 UGC 搜索的风控互相影响；正片番剧排在解说/二创前面
-    const bangumi = await searchBiliBangumi(text, page).catch(() => [])
-    return bangumi.concat(cards)
-}
-
 function playableCard(c) {
     const e = c && c.ext || {}
-    if (e.p === 'tx') return !!e.cid
-    if (e.p === 'bili') return e.kind === 'pgc' ? !!e.season_id : !!e.bvid
-    return false
+    return e.p === 'tx' && !!e.cid
 }
 
 async function search(ext) {
     ext = safeJson(ext, {})
-    const raw = String(ext.text || '').trim()
+    const raw = String(ext.text || ext.wd || '').trim()
     if (!raw) return JSON.stringify({ list: [] })
 
-    // 粘贴链接：直接出卡片，标题尽量抓真实的；腾讯链接自动反查剧集 cid 以展开全剧
+    // 粘贴链接：直接出卡片，标题尽量抓真实的；自动反查剧集 cid 以展开全剧
     const info = normalizeLink(raw)
     if (info) {
-        let nm = ''
-        if (info.p === 'tx') {
-            let cid = info.cid || '', vid = info.vid || ''
-            if (!cid && vid) {
-                const r = await txCidFromVid(vid)
-                cid = r.cid
-                nm = r.name
-            }
-            const meta = await txMeta(cid, vid)
-            if (!cid) cid = meta.cid
-            nm = nm || meta.name
-            if (!vid && meta.eps && meta.eps.length) vid = meta.eps[0].vid
-            info.cid = cid
-            info.vid = vid
-            if (cid) info.link = txCoverLink(cid, vid)
+        let cid = info.cid || '', vid = info.vid || '', nm = ''
+        if (!cid && vid) {
+            const r = await txCidFromVid(vid)
+            cid = r.cid
+            nm = r.name
         }
-        else if (info.p === 'bili' && info.kind === 'pgc') {
-            try {
-                const q = info.season_id ? ('season_id=' + info.season_id) : ('ep_id=' + info.ep_id)
-                const rr = await $fetch.get(BILI_API + '/pgc/view/web/season?' + q,
-                    { headers: { 'User-Agent': UA, 'Referer': 'https://www.bilibili.com/' } })
-                const jj = safeJson(rr.data, {})
-                if (jj.code === 0 && jj.result) {
-                    nm = cleanTitle(jj.result.title || jj.result.season_title || '')
-                    if (!info.season_id && jj.result.season_id) info.season_id = jj.result.season_id
-                    if (info.ep_id && Array.isArray(jj.result.episodes)) {
-                        const ep = jj.result.episodes.find(x => String(x.id) === String(info.ep_id))
-                        if (ep) { info.aid = ep.aid; info.cid = ep.cid }
-                    }
-                }
-            } catch (e) { }
-            nm = nm || ('B站番剧 ' + (info.season_id || info.ep_id || ''))
-        } else if (info.p === 'bili') nm = (await biliMeta(info.bvid)).name
-        const label = info.p === 'tx' ? '腾讯' : 'B站'
-        nm = nm || (label + ' 解析播放 ' + (info.vid || info.bvid || info.season_id || info.ep_id || ''))
-        const card = { vod_id: info.p + '_' + (info.vid || info.bvid || info.season_id || info.ep_id || 'link'), vod_name: nm,
-            vod_pic: '', vod_remarks: label,
-            ext: { t: (info.p === 'tx' && info.cid) ? 'series' : 'link', p: info.p, link: info.link,
-                   bvid: info.bvid, cid: info.cid, vid: info.vid,
-                   kind: info.kind || '', season_id: info.season_id || '', ep_id: info.ep_id || '',
-                   aid: info.aid || '', name: nm } }
+        const meta = await txMeta(cid, vid)
+        if (!cid) cid = meta.cid
+        nm = nm || meta.name
+        if (!vid && meta.eps && meta.eps.length) vid = meta.eps[0].vid
+        info.cid = cid
+        info.vid = vid
+        if (cid) info.link = txCoverLink(cid, vid)
+        nm = nm || ('腾讯 解析播放 ' + (info.vid || ''))
+        const card = { vod_id: 'tx_' + (info.vid || info.cid || 'link'), vod_name: nm,
+            vod_pic: '', vod_remarks: '腾讯',
+            ext: { t: info.cid ? 'series' : 'link', p: 'tx', url: info.link, link: info.link,
+                   cid: info.cid, vid: info.vid, name: nm } }
         return JSON.stringify({ list: [card] })
     }
 
     const sp = searchPlatform(raw)
     const page = ext.page || 1
-
-    // 默认腾讯/B站聚合搜索（无需前缀）；显式前缀则只搜指定平台
-    async function run(p) {
-        if (p === 'tx') return searchTx(sp.q, page)
-        return searchBili(sp.q, page)
-    }
-    let all = []
-    if (sp.explicit) {
-        all = await run(sp.p)
-        all.forEach(c => { c.vod_remarks = (sp.p === 'tx' ? '腾讯' : 'B站') })
-    } else {
-        // 并行请求两个平台，单个失败不影响其余
-        const groups = await Promise.all([
-            run('tx').catch(() => []), run('bili').catch(() => [])
-        ])
-        // 正片优先打分：标题与查询完全一致的排最前，其次跨平台交错
-        const badge = (t) => {
-            if (t === sp.q) return 4
-            if (/(解读|揭秘|赏析|真相|趣味|解说|盘点|排行|混剪|同名|幕后|有声故事|逐字还原)/.test(t)) return 0
-            if (/(短剧|小剧|速看|动态漫|真人漫|剧场版|院线|大电影|续集|后传|外传)/.test(t)) return 1
-            if (/合集|全\d+集|第[二三四五六]部|[（(][二三四五六][）)]|\d{2}版|动画版|普通话版|合集篇|速览版/.test(t)) return 2
-            return 3
-        }
-        const tag = { tx: '腾讯', bili: 'B站' }
-        // 精确命中剧名优先，其次正片打分；再按轮次 round-robin 交错，避免全是腾讯
-        const ranked = groups.map((g, gi) => {
-            const p = ['tx', 'bili'][gi]
-            g.forEach(c => {
-                c.vod_remarks = tag[p]
-                c._score = titleScore(c.vod_name, sp.q) * 10 + badge(c.vod_name)
-            })
-            return g.sort((a, b) => b._score - a._score).slice(0, 16)
-        })
-        const maxLen = Math.max.apply(null, ranked.map(r => r.length))
-        all = []
-        for (let i = 0; i < maxLen; i++) {
-            for (const r of ranked) if (r[i]) all.push(r[i])
-        }
-        all.forEach(c => { delete c._score })
-    }
+    let all = await searchTx(sp.q, page).catch(() => [])
+    all.forEach(c => { c.vod_remarks = '腾讯' })
     // 去掉结构不完整、点开必然没有播放按钮的卡片
     all = all.filter(playableCard)
-    // 腾讯候选实测详情页是否有剧集列表：切片/UGC 会返回空 CardList，直接剔除
+    // 实测详情页是否有剧集列表：切片/UGC 会返回空 CardList，直接剔除
     const txCand = all.filter(c => c.ext && c.ext.p === 'tx' && c.ext.cid).slice(0, 16)
     const flags = await poolMap(txCand, 3, c => txSeriesCheck(c.ext.cid, c.ext.vid || ''))
     const bad = {}
