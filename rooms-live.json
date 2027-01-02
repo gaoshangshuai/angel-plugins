@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T01:42:31.328Z",
+  "updated": "2027-01-02T08:35:39.043Z",
   "source": "web_search_onebox+notes_live_v2",
   "channels": {
     "kuaikan": {
@@ -52,6 +52,19 @@
       "xsecToken": "AB1Qxu7f9aixVBqjCI6yEvfvv8Z3Xx0cZAV28KfhbZFjc=",
       "flvUrl": "http://live.xhscdn.com/live/570611718942492421.flv",
       "startTime": 1798854102000,
+      "source": "cached_ssr_verified"
+    },
+    "ysp": {
+      "id": "ysp",
+      "roomId": "570612111747465157",
+      "status": 2,
+      "title": "央视频",
+      "cover": "https://sns-avatar-qc.xhscdn.com/avatar/6a292b68393386000173fb9e.jpg",
+      "host": "央视频",
+      "homeId": "5eac59390000000001006d11",
+      "xsecToken": "ABVRS1hl5ISePiJ1tk-hc04rqnlwUtoBEP894utBUElLg=",
+      "flvUrl": "http://live.xhscdn.com/live/570612111747465157.flv",
+      "startTime": 1798877669000,
       "source": "onebox"
     }
   },
